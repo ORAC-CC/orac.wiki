@@ -7,8 +7,8 @@ Currently available
 documentation:
 
 * **ORAC**
-   * [wiki:orac ORAC] - Code overview
-   * [wiki:Products Products] - Available datasets
+   * [[ORAC|ORAC-Overview]] - Code overview
+   * [[Products|Products]] - Available datasets
    * [wiki:Product Information] - Information on how to use the products
    * [wiki:Definitions Definitions] - Aerosol layer height
    * [wiki:People People] - Contributers to ORAC
