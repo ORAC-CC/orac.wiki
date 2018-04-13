@@ -1,4 +1,4 @@
-== Understanding the Quality Control Flag ==
+## Understanding the Quality Control Flag
 
 The ORAC outputs contain a field called 'qcflag'. It is a bit mask highlighting where the retrieval has exceeded prescribed limits:
 
