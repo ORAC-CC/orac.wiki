@@ -1,6 +1,6 @@
-The latest CC4CL/ORAC data can be found at[BR](BR "wikilink")
+The latest CC4CL/ORAC data can be found at
 
-**AATSR cloud products**[BR](BR "wikilink")
+**AATSR cloud products**
 
 <http://gws-access.ceda.ac.uk/public/cloud_ecv/>
 
