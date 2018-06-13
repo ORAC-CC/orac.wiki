@@ -140,7 +140,7 @@ All parts of ORAC are compiled using Makefiles. This is controlled by two files:
 * The archfile, which sets the Fortran and C compilers to be used and the settings for those compilers. It is specified by the environment variable `ORAC_ARCH`.
 * The libfile, which lists the paths to all the libraries required by the compilers. It is specified by the environment variable `ORAC_LIB`.
 
-Examples can be found in <http://proj.badc.rl.ac.uk/orac/trunk/config>.
+Examples can be found in <https://github.com/ORAC-CC/orac/tree/master/config>.
 
 The `OBJS` variable controls where the compiled object and module files are
 stored. We recommend setting  and, when checking out a fresh copy from
