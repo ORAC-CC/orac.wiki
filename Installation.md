@@ -128,7 +128,7 @@ settings:
 
 The following libraries are optional, but recommended, in the current ORAC code:
 
-* A SEVIRI Level 1.5 reader, at <https://github.com/gmcgarragh/seviri_native_util>.
+* A SEVIRI Level 1.5 reader, at <https://github.com/gmcgarragh/seviri_util>.
 * A Himawari HSD reader, at <https://github.com/simonrp84/Himawari_HSD_Reader>.
 
 -----
