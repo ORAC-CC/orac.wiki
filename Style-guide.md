@@ -37,8 +37,6 @@ The following template should be used for all new routines
  YYYY/MM/DD, Initials: Description which should be
     indented if it carries over a line
 
- $Id$
-
  Bugs:
  None known
 -------------------------------------------------------------------------------
@@ -57,7 +55,6 @@ The following template should be used for all new routines
    1. date of edit
    2. Initials of the editor (see below)
    3. nature of the change
- *  $Id$: The first time the file is checked into sub version with the appropriate key word it will set the version number.
  * Bugs: A short description of anything known not to work with date and name of person responsible for this piece of work.
 
 The following initials are currently found within the code:
@@ -68,7 +65,7 @@ The following initials are currently found within the code:
 |  CA  |Chris Arnold      |  CP  |Caroline Poulsen  |  GM  |Greg McGarragh   | 
 |  GT  |Gareth Thomas     |  KS  |Kevin M. Smith    |  MJ  |Matthias Jerg     |
 |  MS  |Martin Stengel    |  OS  |Oliver Sus        |  SS  |Stefan Stapelberg |
-|  TN  |Tim Nightingale   |  WJ  |William Jones
+|  TN  |Tim Nightingale   |  WJ  |William Jones     |  SP  |Simon Proud |
 
 
 ## Conventions for file naming 
