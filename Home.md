@@ -25,7 +25,7 @@ documentation:
   * [[Input Files|Input-Files]] - A description of the various file required by the CLOUD CC4CL/ORAC code
   * [[Output Files|Output-Files]] - An overview of the output files produced by CC4CL/ORAC.
   * [[Example of Using Output Files|Using-output-files]] - Example IDL code to read ORAC output files.
-  * [[Which channels should I use?|MODIS-channels]] What channels should I use for a MODIS retrieval.
+  * [[Which channels should I use?|MODIS-channels]] What channels should I use for a GOES/ABI or MODIS retrieval?
   * [[How to run Multi layer retrieval|Multilayer]] How to run Multi layer retrieval- only for advanced users
   * [[How to download new LUTs|Download-LUTs]] How to download the latest LUTs for ATSR, MODIS, SEVIRI and AVHRR instruments and channels
   * [[How to generate new LUTs|Generate-LUTs]] How to generate new Look-up tables for new instruments and channels
