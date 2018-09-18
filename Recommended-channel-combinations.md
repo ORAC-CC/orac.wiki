@@ -12,9 +12,9 @@ Ctrl%Ind%Channel_Proc_Flag = 0,1,1,0,0,1,1,1,1,1,0,0,1,1,0,1
 
 **WAT Cloud retrievals**
 
-Channels 2, 3, 5, 6, 7, 13, 14, 16
+Channels 2, 3, 6, 7, 13, 14, 16
 
-For your driver file: Ctrl%Ind%Channel_Proc_Flag = 0,1,1,0,1,1,1,0,0,0,0,0,1,1,0,1
+For your driver file: Ctrl%Ind%Channel_Proc_Flag = 0,1,1,0,0,1,1,0,0,0,0,0,1,1,0,1
 
 
 # **Terra/Aqua MODIS**
