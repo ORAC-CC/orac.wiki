@@ -11,16 +11,16 @@ lapses.
 
 *   Prof. R.G. Grainger (OU)  
 *   Dr E. Carboni (OU)  
-*   Dr O. Sus (DWD)  
-*   Dr S. Stapelberg (DWD)  
 *   Dr M. Christiansen (STFC/RAL Space)  
+*   Dr R. Hollman  (DWD- as a representative of the ESA Cloud CCI members not already listed) 
+*   Dr G.R. McGarragh (OU)   
 *   Dr C. Poulsen (STFC/RAL Space)  
-*   Dr R. Hollman  (DWD- as a representative of the ESA Cloud CCI members not already listed)  
-*   Dr R. Siddans (STFC/RAL Space)  
-*   Dr G.E. Thomas (STFC/RAL Space)  
 *   Dr A.C. Povey (OU)  
-*   Dr G.R. McGarragh (OU)  
-*   Dr S. Proud (OU)
+*   Dr S. R. Proud (OU)
+*   Dr R. Siddans (STFC/RAL Space)  
+*   Dr S. Stapelberg (DWD)  
+*   Dr O. Sus (DWD)  
+*   Dr G.E. Thomas (STFC/RAL Space)  
 
 Email: devorac**@**jiscmail.ac.uk
 
