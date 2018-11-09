@@ -9,18 +9,19 @@ lapses.
 
 ## ORAC Development Group
 
-*   Prof. R.G. Grainger (OU)  
-*   Dr E. Carboni (OU)  
-*   Dr M. Christiansen (STFC/RAL Space)  
-*   Dr R. Hollman  (DWD- as a representative of the ESA Cloud CCI members not already listed) 
-*   Dr G.R. McGarragh (OU)   
-*   Dr C. Poulsen (STFC/RAL Space)  
-*   Dr A.C. Povey (OU)  
-*   Dr S. R. Proud (OU)
-*   Dr R. Siddans (STFC/RAL Space)  
-*   Dr S. Stapelberg (DWD)  
-*   Dr O. Sus (DWD)  
-*   Dr G.E. Thomas (STFC/RAL Space)  
+*  Prof. R.G. Grainger (OU)
+*  Dr E. Carboni (OU)
+*  Dr M. Christensen (STFC/RAL Space then OU)
+*  Dr C. Cox (STFC/RAL Space)
+*  Dr R. Hollman  (DWD, as a representative of the ESA Cloud CCI members not already listed)
+*  Dr G.R. McGarragh (OU)
+*  Dr C. Poulsen (STFC/RAL Space)
+*  Dr A.C. Povey (OU) 
+*  Dr S.R. Proud (OU)
+*  Dr R. Siddans (STFC/RAL Space)
+*  Dr S. Stapelberg (DWD)
+*  Dr O. Sus (DWD)
+*  Dr G.E. Thomas (STFC/RAL Space)
 
 Email: devorac**@**jiscmail.ac.uk
 
@@ -28,15 +29,15 @@ Email: devorac**@**jiscmail.ac.uk
 
 Previous significant contributors to ORAC include (Now at)
 
- *  Dr M. Jerg (DWD)  
- *  Mr W. Jones (summer student)  
- *  Mr C. Arnold   
- *  Dr E. Campmany  
- *  Dr S.M. Dean (NIWA)  
- *  Dr G.B.L. Ewen  
- *  Ms H. Huang  
- *  Dr B.N. Lawrence (STFC)  
- *  Dr S.H. Marsh  
- *  Dr A.M. Sayer (NASA)  
- *  Dr A. Smith (STFC)  
- *  Mr P. Watts  (EUMETSAT)
+*  Mr C. Arnold   
+*  Dr E. Campmany  
+*  Dr S.M. Dean (NIWA)  
+*  Dr G.B.L. Ewen  
+*  Ms H. Huang  
+*  Dr M. Jerg (DWD)  
+*  Mr W. Jones (summer student)  
+*  Dr B.N. Lawrence (STFC)  
+*  Dr S.H. Marsh  
+*  Dr A.M. Sayer (NASA)  
+*  Dr A. Smith (STFC)  
+*  Mr P. Watts  (EUMETSAT)
