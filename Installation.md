@@ -63,6 +63,8 @@ the rest of the work. \*\*Warning\*\*: That script will build a library
 even if it doesn't compile all features. You need to search the output
 for "Error" to see if anything went wrong.
 
+Verbose output from the library, for debugging, can be turned on by setting an environment variable `JDCNDBG=1`.
+
 ### NetCDF
 
 The NetCDF library is required to read/write input/output files. The
