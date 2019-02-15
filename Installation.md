@@ -1,4 +1,66 @@
-## Prerequisites
+# Licensing
+
+Some dependencies of the ORAC library require users to obtain a license. Before installing the software, please review the terms and conditions at the following sites:
+- [Numerical Recipes for C](http://numerical.recipes/);
+- [SZip](https://support.hdfgroup.org/doc_resource/SZIP/);
+- [Fu-Liou](https://www-cave.larc.nasa.gov/cgi-bin/lflcode/accesslfl.cgi);
+- [RTTOV](https://www.nwpsaf.eu/site/software/rttov/download/#Software).
+
+You must have obtained these licenses before using any pre-compiled binaries related to this project. If this is a problem, please contact us on ORAC at JISCMAIL.AC.UK to discuss alternatives.
+
+# Installation
+
+There are three methods to install the ORAC processor. We currently only support Linux.
+
+## Easy: Install from binary
+
+If you wish to use the code as-is, the ORAC software library and it's dependencies can be installed using the Anaconda package manager. Due to licensing issues, we cannot distribute the library through a public channel but it is available on the [JASMIN cluster](www.jasmin.ac.uk). Please apply for access to the [Aerosol CCI group workspace](https://accounts.jasmin.ac.uk/services/group_workspaces/aerosol_cci/). If you are not eligible for access, please contact us on ORAC at JISCMAIL.AC.UK and we can direct you to the files.
+
+#### Anaconda
+If you do not have a copy of the Anaconda package manager, it can be installed in the folder `$PREFIX` with,
+```
+TMPDIR=$(mktemp -d)
+pushd $TMPDIR
+wget "https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh"
+chmod 0700 Miniconda3-latest-Linux-x86_64.sh
+./Miniconda3-latest-Linux-x86_64.sh -b -p "$PREFIX"
+. "$PREFIX"/etc/profile.d/conda.sh
+popd
+rm -rf $TMPDIR
+conda activate
+```
+You may wish to add the lines `. "$PREFIX"/etc/profile.d/conda.sh` and `conda activate` to your `.bashrc` (or other appropriate system file).
+
+#### ORAC
+We recommend installing ORAC into a fresh environment as many of the dependencies clash with common packages in popular Anaconda channels and (until their new version fixes feature management) our installation is likely to break any existing environment. To do so, call,
+```
+conda create -n $NAME --override-channels -c $CHANNEL -c conda-forge -c anaconda orac
+```
+where `$NAME` is your desired name for the environment (e.g. orac) and `$CHANNEL` is the path to the ORAC channel. If you have access to the Aerosol CCI group workspace, `CHANNEL=/group_workspaces/jasmin2/aerosol_cci/conda_channel`. If not, `$CHANNEL` points to wherever you decompressed the ORAC channel.
+
+Those familiar with Anaconda may wish to update their `.condarc` file or `conda config` to include the new channel. If doing so, ensure it is given higher priority than `conda-forge` and `anaconda` as those channels clash with the ORAC channel.
+
+#### Auxiliary files
+
+ORAC requires a variety of satellite, meteorological, and geographical data to run. A full description of them and how they are obtained WILL BE PUT HERE AT SOME POINT.
+
+#### Python scripts
+
+The recommended method to run the ORAC suite is with the provided Python script, `orac.py`, which is installed alongside the libraries. Their use is outlined SOMEWHERE I NEED TO WRITE. To avoid typing lengthy paths with every call, these scripts use a file called `local_defaults.py` to list the default locations of all auxiliary files. The version of that file distributed with the binaries assumes that a user:
+- Is running ORAC on JASMIN;
+- Has access to the [Aerosol CCI](https://accounts.jasmin.ac.uk/services/group_workspaces/aerosol_cci/), [Cloud CCI](https://accounts.jasmin.ac.uk/services/group_workspaces/cloud_ecv/), and [NCEO Generic](https://accounts.jasmin.ac.uk/services/group_workspaces/nceo_generic/) group workspaces.
+
+If either of these are not true, or you wish to control other optional information (AS DESCRIBED HERE), please edit the file `${CONDA_PREFIX}/lib/python3.7/site-packages/pyorac/local_defaults.py`.
+
+## Medium: Compile ORAC from source
+
+TBD
+
+## Hard: Compile all dependencies from source
+
+This is the previous method of installing ORAC and is not recommended for most users as many of these dependencies can be difficult.
+
+#### Prerequisites
 
 A Fortran 2003 compiler is required. The ORAC code is developed and
 tested on GNU/Linux platforms using newer versions of gfortran (version
@@ -19,7 +81,7 @@ required appear to be highly dependent on your machine architecture. If
 you are having difficulty, please email the ORAC Developer list
 (DEVORAC@jiscmail.ac.uk) for advice.
 
-### EMOS library
+##### EMOS library
 
 The ECMWF EMOS library is currently required but has proven to be
 difficult to install (recommendations for an alternative happily
@@ -53,7 +115,7 @@ for "Error" to see if anything went wrong.
 
 Verbose output from the library, for debugging, can be turned on by setting an environment variable `JDCNDBG=1`.
 
-### NetCDF
+##### NetCDF
 
 The NetCDF library is required to read/write input/output files. The
 code has been successfully compiled with NetCDF versions 3 and 4
@@ -76,7 +138,7 @@ of NetCDF from source. In this case, NetCDF Fortran, HDF and ORAC must
 be compiled by pointing the compiler to the include directory of the
 preferred NetCDF source (usually the -I flag).
 
-### RTTOV
+##### RTTOV
 
 RTTOV is used to calculate the clear-sky transmittances and radiances
 and can be downloaded from
@@ -103,7 +165,7 @@ of the RTTOV distribution. Any future coefficient updates will be
 available from
 <https://nwpsaf.eu/site/software/rttov/download/coefficients/coefficient-download/>
 
-### Other Dependencies
+##### Other Dependencies
 
 No issues have yet been encountered installing the following libraries
 with their default
@@ -114,16 +176,14 @@ settings:
 * The ECMWF GRIB API at <https://software.ecmwf.int/wiki/display/GRIB/Home>;
 * BEAM (EPR-API), used to read ENVISAT files, at <https://github.com/bcdev/epr-api>. We have produced a patch to enable reading ATSR-2 data with the same software. To apply this patch, after cloning the EPR repository, overwrite it with the contents of <http://proj.badc.rl.ac.uk/orac/browser/trunk/patches/epr-api-2.3>.
 
-### Optional Dependencies
+##### Optional Dependencies
 
 The following libraries are optional, but recommended, in the current ORAC code:
 
 * A SEVIRI Level 1.5 reader, at <https://github.com/gmcgarragh/seviri_util>.
 * A Himawari HSD reader, at <https://github.com/simonrp84/Himawari_HSD_Reader>.
 
------
-
-## Building the code
+#### Building the code
 
 All parts of ORAC are compiled using Makefiles. This is controlled by two files:
 
@@ -163,7 +223,7 @@ appropriate compiler flag. The flags are `-openmp` on ifort and `-fopenmp` on gf
 The `-cpp` compiler flag is used to enable preprocessing via the C
 preprocessor. This flag may vary depending on your compiler and version.
 
-### Optional modes
+##### Optional modes
 
 A number of optional features are included within the ORAC code. These
 are implimented using C-preprocessor  statements and can be activated by
@@ -181,7 +241,7 @@ not depreciated, this feature is poorly maintained.* In order to re-build w
 
 -----
 
-## Running the code
+#### Running the code
 
 By default ORAC is compiled to use dynamic linking for HDF, HDF5, NetCDF
 and EPR-API and therefore the `LD_LIBRARY_PATH` must contain paths to these libraries.
@@ -200,7 +260,7 @@ at <http://proj.badc.rl.ac.uk/orac/sad_dir> and include:
     instrument channel (Look Up Tables).
 
 
-### History
+## History
 
 - 23-May-2011, Andy Smith
 - 13-Dec-2011, Matthias Jerg
@@ -211,3 +271,4 @@ at <http://proj.badc.rl.ac.uk/orac/sad_dir> and include:
 - 26-Jul-2016, Greg McGarragh
 - 16-Oct-2016, Caroline Poulsen
 - 24-Mar-2017, Simon Proud
+- 15-Feb-2019, Adam Povey
