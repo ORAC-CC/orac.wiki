@@ -1,7 +1,7 @@
 ORAC-CC4CL (the Optimal Retrieval of Aerosol and Cloud - Community
 Code for CLimate) is an optimal estimation retrieval scheme for the
-estimation of aerosol and cloud properties from visible-infrared imaging
-satellites such as MODIS, AATSR, AVHRR and SEVIRI.
+estimation of aerosol and cloud properties from a wide range of visible-infrared imaging
+satellites, such as MODIS, AATSR, AVHRR and SEVIRI.
 
 Currently available
 documentation:
