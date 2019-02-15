@@ -11,43 +11,17 @@ final product.
 
 You will require:
 
-* SVN, a version control package. It can be found at <http://subversion.tigris.org/>.  
-* a Fortran 2003 compiler. The author of these instructions has used both ifort and gfortran on an Ubuntu system.
+* GIT, a version control package. It can be found at <https://github.com/>.  
+* A Fortran 2003 compiler. The code has been tested on the Intel, GNU and PGI compilers on Ubuntu 14.04 and 18.04 systems.
 
-The source code for ORAC is stored at <http://proj.badc.rl.ac.uk/orac>.
-The homepage of this site presents a wiki-style set of instructions. The
-source code itself can be viewed in a browser by clicking "Browse
-Source" along the top bar of the page. You will be asked for a login,
-which is managed through the
-BADC.
+The source code for ORAC is stored at <https://github.com/ORAC-CC/orac>.
+The homepage of this site presents a wiki-style set of instructions. The source code can be obtained by clicking the 'clone or download' button on the right-hand side.
 
-* You must have an account with the BADC, which can be obtain at <http://badc.nerc.ac.uk/reg/user_register_info.html>.  
-* To be given read-only access to the SVN email Don Grainger (r.grainger@physics.ox.ac.uk).  You should then be able to download the code and should join the  ORAC users's mailing list. To do so, create an account with <http://www.jiscmail.ac.uk>, go to <http://www.jiscmail.ac.uk/oracul>, click "Subscribe or Unsubscribe", select your desired preferences, click "Subscribe", and click the link in the confirmation email that you will eventually receive.
 
-If you would like to help develop ORAC then you will need to become a
-developer. It is essential you follow development protocols and you may
-wish to join our monthly ORAC
-meeting.
-
-* To be added as a developer email Don Grainger (r.grainger@physics.ox.ac.uk) and ask to be added as an SVN and trac developer for ORAC. This may take a few days.  
+Contributions to the development of ORAC-CC4CL are welcome, and can be made using github pull requests. For substantial or frequent contributions you can be added as a developer by sending an email to Don Grainger (r.grainger@physics.ox.ac.uk). Approval may take a few days.  
 * Once you have been made a developer, it is advised you join the ORAC developer's mailing list. To do so, create an account with <http://www.jiscmail.ac.uk>, go to <http://www.jiscmail.ac.uk/devorac>, click "Subscribe or Unsubscribe", select your desired preferences, click "Subscribe", and click the link in the confirmation email that you will eventually receive.
 
-Once logged in, the web interface presents you with a series of folders.
-'trunk' is your primary concern, which contains all of the source code
-for ORAC. Files can be viewed through this interface and their various
-versions compared. However, this interface is primarily for inspecting
-the files, not altering or using them. Of particular use is the
-"Revision Log" link at the top right of the page for any code, which can
-be used to track changes over any number of revisions.
-
-To download a copy of the ORAC source code, open a terminal and change
-directory to the folder in which you wish to store the files. Use the
-command:  This will produce a local working copy of the source code on
-your machine. For a brief description of the other SVN commands you will
-require to update the source, view
-<http://proj.badc.rl.ac.uk/orac/trunk/docs/ORAC_Mini_SVN_guide.pdf>
-and/or the SVN book (http://svnbook.red-bean.com/en/1.7/svn-book.pdf).
-
+The main github page for ORAC-CC4CL contains a number of folders.
 Broadly, the folder structure is:
 
 * **docs**) Documentation, largely similar to that shown in the wiki.  
@@ -59,9 +33,9 @@ Broadly, the folder structure is:
 * **pre_processing**) The ORAC pre-processor source code. The main program is called preprocessing_for_orac.F90 and it's is executable orac_preproc.x.  
 * **src**) The ORAC main processor source code. The main program is called ECP.F90 and it's executable is orac.  
 * **post_processing**) The ORAC post-processor source code. The main program is called post_process_level2.F90 and it's executable is post_process_level2.  
-* **derived_products**) Programs that evaluate the final ORAC product.
+* **derived_products**) Programs that evaluate the final ORAC product and produce subsidiary products from the ORAC output.
 
-Having obtained the ORAC source code, one must now compile it.
+Having obtained the ORAC source code, you must now compile it.
 Instructions are \[wiki:Installation here\].
 
 Each ORAC executable takes a single argument - a path to a driver file.
@@ -76,26 +50,25 @@ use them in the first instance (instructions
 
 # Driver file specifics
 
-If, for whatever reason, you wish to generate or alter a driver file a
-description of the arguments of each file follows.
+If you wish to generate or alter a driver file a description of the arguments of each file follows.
 
 ### Pre-processor
 
 The following lines are mandatory in the driver file (in this order,
 without comments): 
-1. Name of the sensor. Valid options are ATSR2, AATSR, SLSTR, AVHRR, MODIS, SEVIRI, AHI, and VIIRS. 
+1. Name of the sensor. Valid options are AATSR, ABI, AHI, ATSR2, AVHRR, MODIS, SLSTR,SEVIRI and VIIRS. 
 2. Path of the level 1B file to be opened. 
-3. Path of the geolocation information for that file. For the ATSR series of instruments, this field will be ignored. 
-4. Path of the USGS land-use and digital elevation model, found at <http://proj.badc.rl.ac.uk/orac/browser/data/Aux_file_CM_SAF_AVHRR_GAC_ori_0.05deg.nc>.
-5. Directory of the ECMWF ERA-Interim file appropriate to this scene. (When using BADC data, <http://badc.nerc.ac.uk/data/ecmwf-era-interim>, this is specifically the path to the GGAM file.) 
-6. Directory containing the RTTOV coefficient file for this sensor. Likely candidates can be found at <http://proj.badc.rl.ac.uk/svn/orac/data/coeffs> (if not with your installation of RTTOV). 
+3. Path of the geolocation information for that file. For many instruments (such as ATSR2 and geostationary sensors), this field will be ignored. 
+4. [UPDATE LINK] Path of the USGS land-use and digital elevation model, found at <http://proj.badc.rl.ac.uk/orac/browser/data/Aux_file_CM_SAF_AVHRR_GAC_ori_0.05deg.nc>.
+5. Directory of the meteorological file appropriate to this scene. ORAC supports ERA-Interim, ERA5 and output from the ECMWF or GFS operational forecasts. [ Note: When using BADC data, <http://badc.nerc.ac.uk/data/ecmwf-era-interim>, this is specifically the path to the GGAM file.]
+6. Directory containing the RTTOV coefficient file for this sensor. If not with your installation of RTTOV you can download coefficient files from <https://www.nwpsaf.eu/site/software/rttov/download/coefficients/>. 
 7. Directory containing the RTTOV 0.5 degree HSR emissivity data, which can be found at <http://cimss.ssec.wisc.edu/iremis/>. 
 8. Directory containing the NISE snow/sea-ice map appropriate to this scene, which can be found at <ftp://n5eil01u.ecs.nsidc.org/SAN/OTHR/NISE.004/>. 
 9. Directory containing the MODIS MCD43C3 surface albedo file appropriate to this scene, which can be found at <http://ladsweb.nascom.nasa.gov>. 
-10. Directory containing the MODIS MCD43C1 surface BRDF file appropriate to this scene, which can be found at the same address. 
-11. Directory containing the MODIS emissivity map (named global\_emis\_inf10\_monthFilled\_MYD11C3), which can be found at the same address. 
-12. Reciprocal of longitude grid resolution. 1.38888889 is the standard. 
-13. Reciprocal of latitude grid resolution. 1.38888889 is the standard. 
+10. Directory containing the MODIS MCD43C1 surface BRDF file appropriate to this scene, which can be found at the same address as above. 
+11. Directory containing the MODIS emissivity map (named global\_emis\_inf10\_monthFilled\_MYD11C3), which can also be found at the same address as above. 
+12. Reciprocal of longitude for meteorological data grid resolution. This need not be the same as the actual resolution of your met data.
+13. Reciprocal of latitude grid meteorological data resolution.
 14. Directory to save the output files in. 
 15. The smallest pixel number to accept in the across-track direction. (A value of 0 in any of the next 4 arguments results in the entire orbit being processed.) 
 16. The largest pixel number to accept in the across-track direction. 
@@ -118,14 +91,14 @@ without comments):
 33. A UUID for this file. 
 34. The time at which the file was generated.
 35. Path of the AATSR drift correction, which can be found at <http://proj.badc.rl.ac.uk/svn/orac/data>. 
-36. Indicate formatting of ECMWF data. 0 = A single NetCDF file; 1 = Three NetCDF files; 2 = Two GRIB and one NetCDF files (the BADC set); 3 = A single GRIB file (MARS outputs); 4 = Forecast data. 
-37. When using three ECMWF files, the GGAS file. 
-38. When using three ECMWF files, the SPAM or GPAM file. 
+36. Indicate formatting of meteorological data. 0 = A single NetCDF file; 1 = Three NetCDF files; 2 = Two GRIB and one NetCDF files (the BADC set); 3 = A single GRIB file (MARS outputs); 4 = ECMWF OPER Forecast data ; 5 = ECMWF ERA5 data; 6 = GFS OPER Forecast data.
+37. When using three ECMWF files, the GGAS file. Otherwise, ignored
+38. When using three ECMWF files, the SPAM or GPAM file. Otherwise, ignored
 39. True = split the input file into 4096 line chunks; False = Process the entire input as one. 
 40. 1 = Process only daytime; 2 = Process only night; 0 or 3 = Process everything. 
 41. False = Print nothing to stdout; True = Make verbose output. 
 42. This line has been depreciated and is ignored. 
-43. True = Assume all directories assigned above actually are full paths; False = When passed a directory, ORAC searches it for an appropriate file. 
+43. True = Assume all directories assigned above actually are full paths to files; False = When passed a directory, ORAC searches it for an appropriate file. 
 44. False = Assume a Lambertian surface; True = Use the full BRDF surface treatment. 
 45. Version number of RTTOV used. 
 46. Version number of ECMWF data used. 
@@ -146,6 +119,21 @@ The following are optional arguments. The label is separated from its values by 
 * USE_L1_LAND_MASK) True = Use the land/sea mask from the imager data; False = Use the USGS land/sea mask.  
 * USE_OCCCI) True = Use the Ocean Colour CCI product; False = Assume a constant sea-surface backscatter and extinction.  
 * OCCCI_PATH) Directory of the Ocean Colour CCI product.
+* USE_PREDEF_LSM) For geostationary sensors: True = Use a predefined land/sea mask stored in an external file (faster). False = ORAC will compute the land/sea mask internally (slower). Do NOT set this to True for non-geostationary instruments!
+* EXT_LSM_PATH) The full filename (including path) to the external land/sea mask used above.
+* USE_PREDEF_GEO) For geostarionary sensors: True = Load latitude and longitude from an external file (faster). False = ORAC will, if possible, compute the lat/lon values (slower).Do NOT set this to True for non-geostationary instruments!
+* EXT_GEO_PATH) The full filename (including path) to the external lat/lon file used above.
+* DISABLE_SNOW_ICE_CORR) True = Do not correct surface albedos based upon the snow/ice input dataset. False = Correct albedo for the presence of snow, this can result in blocky output in polar regions.
+* DO_CLOUD_EMIS) Contact Simon Proud for more details (simon.proud@physics.ox.ac.uk)
+* DO_IRONLY) True = Force the cloud detection routines to only use infrared channels. False = Use all available channels for cloud detection.
+* DO_CLDTYPE) True = Perform cloud typing. False = Do not perform cloud typing.
+* USE_CAMEL_EMIS) True = Use the CAMEL emissivity database. False = Use the default emissivity database (MYD11).
+* USE_GSICS) SEVIRI only. True [default] = Apply GSICS calibration coefficients to the raw data. Strongly recommended. False = Do not apply GCSICS calibration.
+* USE_CO2) True = Allow variable CO2 in the RTTOV profiles, value is scaled to scene date/time. False = Use single RTTOV CO2 value, fixed to mid 2000's CO2 amount.
+* USE_SWANSEA_CLIMATOLOGY) UNKNOWN
+* SWANSEA_GAMMA) UNKNOWN
+
+
 
 After running the script, \[wiki:Inputfiles eleven NetCDF files\] should
 be produced in the directory specified by line 14.
@@ -160,7 +148,7 @@ standard Fortran.
 
 To illustrate, consider this skeleton (non-functional) driver file.
 ```
-# ORAC Driver File
+# ORAC New Driver File
 Ctrl%FID%Data_Dir          = /home/me/data
 Ctrl%Run_ID                = "Super Awesome Data File"
 # This is a comment
