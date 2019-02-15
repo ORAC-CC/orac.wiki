@@ -1,15 +1,3 @@
-### History
-
-- 23-May-2011, Andy Smith
-- 13-Dec-2011, Matthias Jerg
-- 12-Jan-2012, Gareth Thomas
-- 14-Jun-2012, Caroline Poulsen
-- 08-Nov-2013, Adam Povey
-- 25-Jul-2016, Adam Povey
-- 26-Jul-2016, Greg McGarragh
-- 16-Oct-2016, Caroline Poulsen
-- 24-Mar-2017, Simon Proud
-
 ## Prerequisites
 
 A Fortran 2003 compiler is required. The ORAC code is developed and
@@ -210,3 +198,16 @@ at <http://proj.badc.rl.ac.uk/orac/sad_dir> and include:
   - instrument channel characteristics, one file per instrument channel
   - cloud radiative properties for each supported cloud class in each
     instrument channel (Look Up Tables).
+
+
+### History
+
+- 23-May-2011, Andy Smith
+- 13-Dec-2011, Matthias Jerg
+- 12-Jan-2012, Gareth Thomas
+- 14-Jun-2012, Caroline Poulsen
+- 08-Nov-2013, Adam Povey
+- 25-Jul-2016, Adam Povey
+- 26-Jul-2016, Greg McGarragh
+- 16-Oct-2016, Caroline Poulsen
+- 24-Mar-2017, Simon Proud
