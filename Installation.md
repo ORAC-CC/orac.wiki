@@ -81,8 +81,8 @@ preferred NetCDF source (usually the -I flag).
 RTTOV is used to calculate the clear-sky transmittances and radiances
 and can be downloaded from
 <http://nwpsaf.eu/site/software/rttov/downloads>. The current version of
-ORAC requires versions 12.0 or 12.1. We recommend installing version
-12.1.
+ORAC requires versions 12.0, 12.1, 12.2. We recommend installing version
+12.2.
 
 You will need to edit Makefile.local to point to your netCDF4 or HDF5
 library directory. We recommend using HDF5 rather than netCDF4. The
