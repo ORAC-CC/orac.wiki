@@ -99,7 +99,7 @@ make
 
 ## Hard: Compile all dependencies from source
 
-This is the previous method of installing ORAC and is not recommended for most users as many of these dependencies can be difficult to compile.
+This is the previous method of installing ORAC and is not recommended for most users as many of these dependencies can be difficult to compile. If you intend to run on JASMIN, you may find [[this page|JASMIN]] useful as it outlines the existing libraries and resources.
 
 #### Prerequisites
 A Fortran 2003 compiler is required. The ORAC code is developed and tested on GNU/Linux platforms using gfortran (versions 4.4.7, 5.2.0, and 7.3.0), the Intel ifort compiler (versions 8.1, 12.1, and 15.0), and PGI (version 18.10). We expect other compilers will work with minimal effort and the code is also known to compile and run on MacOS using gfortran.
