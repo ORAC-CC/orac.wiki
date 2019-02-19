@@ -53,11 +53,11 @@ These are stored in the [Aerosol](https://accounts.jasmin.ac.uk/services/group_w
 
 #### Python scripts
 
-The recommended method to run the ORAC suite is with the provided Python script, `orac.py`, which is installed alongside the libraries and described [here](../Running-ORAC). To avoid typing lengthy paths with every call, these scripts use a file called `local_defaults.py` to list the default locations of all auxiliary files. The version of that file distributed with the binaries assumes that a user:
+The recommended method to run the ORAC suite is with the provided Python script, `orac.py`, which is installed alongside the libraries and described [[here|Running-ORAC]]. To avoid typing lengthy paths with every call, these scripts use a file called `local_defaults.py` to list the default locations of all auxiliary files. The version of that file distributed with the binaries assumes that a user:
 - Is running ORAC on JASMIN;
 - Has access to the [Aerosol CCI](https://accounts.jasmin.ac.uk/services/group_workspaces/aerosol_cci/), [Cloud CCI](https://accounts.jasmin.ac.uk/services/group_workspaces/cloud_ecv/), and [NCEO Generic](https://accounts.jasmin.ac.uk/services/group_workspaces/nceo_generic/) group workspaces.
 
-If either of these are not true, or you wish to control other optional information (AS DESCRIBED HERE), please edit the file `${CONDA_PREFIX}/lib/python3.7/site-packages/pyorac/local_defaults.py`. (That file would need to be re-edited whenever the ORAC suite is updated. If you have a better solution, please raise an Issue.)
+If either of these are not true, or you wish to control other optional information, please [edit the file](https://github.com/ORAC-CC/orac/wiki/Running-ORAC#local-defaults) `${CONDA_PREFIX}/lib/python3.7/site-packages/pyorac/local_defaults.py`. (That file would need to be re-edited whenever the ORAC suite is updated. If you have a better solution, please raise an Issue.)
 
 ## Medium: Compile ORAC from source
 
@@ -87,7 +87,7 @@ export ORAC_ARCH=${ORACDIR}/config/arch.gfortran.inc
 EOF
 ```
 
-You then need to create a `local_defaults.py` file in [tools/pyorac](https://github.com/ORAC-CC/orac/tree/master/tools), as explained THING TO DO. A generic example can be found in that directory while the specific example distributed with the binaries can be found in [feedstocks/orac](https://github.com/ORAC-CC/orac/tree/master/feedstocks/orac).
+You then need to [create a local defaults file](https://github.com/ORAC-CC/orac/wiki/Running-ORAC#local-defaults) in [tools/pyorac](https://github.com/ORAC-CC/orac/tree/master/tools). A generic example can be found in that directory while the specific example distributed with the binaries can be found in [feedstocks/orac](https://github.com/ORAC-CC/orac/tree/master/feedstocks/orac).
 
 #### Compiling
 To compile the code,
@@ -104,7 +104,7 @@ This is the previous method of installing ORAC and is not recommended for most u
 #### Prerequisites
 A Fortran 2003 compiler is required. The ORAC code is developed and tested on GNU/Linux platforms using gfortran (versions 4.4.7, 5.2.0, and 7.3.0), the Intel ifort compiler (versions 8.1, 12.1, and 15.0), and PGI (version 18.10). We expect other compilers will work with minimal effort and the code is also known to compile and run on MacOS using gfortran.
 
-The bison and flex tools are required, both of which are standard development tools available on GNU/Linux. Version 3 of bison is preferred. Version 2 will work, but you must comment line 17 and uncomment line 22 [here](trunk/common/struct_parser.y).
+The bison and flex tools are required, both of which are standard development tools available on GNU/Linux. Version 3 of bison is preferred. Version 2 will work, but you must comment line 17 and uncomment line 22 [here](https://github.com/ORAC-CC/orac/blob/master/common/struct_parser.y).
 
 #### Libraries
 Numerous libraries are required by the ORAC code. For each, there is a directory in [feedstocks](https://github.com/ORAC-CC/orac/tree/master/feedstocks). The location of the source code is specified in the `meta.yaml` file under the `source:` tag with sub-headers,
@@ -123,7 +123,7 @@ Some specific notes:
   * The default configuration for ifort is incorrect. The `LARGE_FILE` flag should be set to `-D_LARGEFILE64_SOURCE`, `-Vaxlib` has been depreciated, the `DEBUG` flag should be set to `-O2`, and you may wish to use the `icc` compiler rather than `gcc`. (See the attached script.)
   * The default configuration for gfortran is partially incorrect. The `FFLAGS` variable should be set to `-ffixed-line-length-0`. (See the attached script.)
   * Verbose output from the library, for debugging, can be turned on by setting an environment variable `JDCNDBG=1`.
-  * This links against the FFTW library, which is usually available in your distribution, but can be downloaded at <http://www.fftw.org>. Please build both single and double precision libraries.
+  * This links against the FFTW library, which is usually available in your distribution, but can be downloaded at <http://www.fftw.org>. Please build both the single and double precision libraries.
 - **NetCDF** The NetCDF library is required to read/write input/output files. The code has been successfully compiled with NetCDF versions 3 and 4 although NetCDF 4 is recommended. The core NetCDF C library and API is required along with the NetCDF Fortran API, which is shipped separately. They can be downloaded from the Unidata website: <http://www.unidata.ucar.edu/downloads/netcdf/index.jsp>
   * The library should be compiled from source with Fortran support enabled. If ORAC is to be run on a GNU/Linux machine, using the gfortran compiler, a pre-compiled version the NetCDF library can usually be installed directly using the distributions package manager. Both the NetCDF library and the associated development package, a.k.a "dev" package, should be installed.
 - **RTTOV** RTTOV is used to calculate the clear-sky transmittances and radiances
