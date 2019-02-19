@@ -1,4 +1,4 @@
-The files required to run the ORAC processor are:
+The files required to run the main ORAC processor are,
 
 |  #  | Default name     | Descriptive name     | Type |  Purpose |
 | --- | ---------------------- | -------------------------- | ------ | --- |
@@ -14,39 +14,12 @@ The files required to run the ORAC processor are:
 | 10 | User_defined.msi.nc     | Imagery file               | NCDF   | Multi-spectral imagery data by pixel |
 | 11 | User_defined.prtm.nc    | RTM profile file           | NCDF   | Profile data (T,p) used in RTM calculations |
 | 12 | User_defined.swrtm.nc   | SW-RTM file                | NCDF   | Atmospheric RT results in the shortwave |
-| 13 | User_defined.uv.nc      | Wind vector file           | NCDF   | ECMWF surface wind vectors by pixel |
-| 14 | User-defined.config.nc  | Configuration file         | NCDF   | Summarises the channel configuration |
+| 13 | User_defined.config.nc  | Configuration file         | NCDF   | Summarises the channel configuration |
 
 ## 1. Driver file
-This is the driver file for the ORAC system. Examples of these files can be found at http://proj.badc.rl.ac.uk/orac/trunk/src/modis_driver.txt and http://proj.badc.rl.ac.uk/orac/trunk/src/aatsr_driver.txt. These comprise 9 lines:
-  1. The folder in which the output of the pre-processor can be found.
-  2. The root filename of the 11 files to be processed.
-  3. The folder into which the output of ORAC should be stored. This and the previous two entries should be delimited with '.
-  4. The folder in which the instrument channel look-up tables can be found. These are stored in the folder sad_dir on the repository.
-  5. The name of the instrument that will be processed. For MODIS, this should also specify the platform (e.g. MODIS-TERRA or MODIS-AQUA).
-  6. The number of channels available in the input files.
-  7. A list of space-delimited flags indicating for each channel available in the input files if it should be processed (1=yes; 0=no).
-  8. The cloud class to be used. Possibilities are WAT, for water cloud, and ICE, for ice cloud.
+This is the driver file for the ORAC system, outlined [here](https://github.com/ORAC-CC/orac/wiki/Driver-files#main-processor).
 
-An example is,
-```
-'/home/midi/eodg2/data/testoutput'
-'DAYAATSR_UoOx_AATSR_1-59.3--59.3_ORACV1929_ENV_20140127105248_200806200023_V1.0'
-'/home/midi/eodg2/data/testoutput'
-'/home/blt/orac_sad/sad_dir'
-AATSR
-6
-1 1 1 1 1 1
-WAT
-```
-
-Additionally, most fields within the Ctrl structure can be optionally set through the driver file (for a full list, consult the select case statement around line 690 of ReadDriver.F90). These lines have the syntax NAME = VALUE. For example, if you wish to only process the first three lines of an input file you would add the following beneath the above,
-```
-Ctrl%Ind%Y1 = 3
-```
-as the `Ctrl%Ind%Y1` field sets the last row to be processed in a file. Comments are denoted by the # symbol. Structure element selection can be denoted by the % or . symbol. 1-D arrays can be delimited by whitespace or commas while 2-d arrays can be delimited with either commas for the first dimension and semicolons for the second or whitespace and commas.
-
-### 1b. How  to select with channel to use for effective radius
+### 1b. How to select with channel to use for effective radius
 
 Using MODIS as an example the default value for `Ctrl%ReChans` is
 ```
@@ -73,13 +46,13 @@ Ctrl%ReChans = 0,0,0,0
 which basically turns this feature off.  In which case it will use whatever is set in the channel bit mask even if more than one Re channel is set.
 
 ## 2. Channel specification file
-Each channel for each instrument has an associated file giving its principal characteristics. The file name is constructed as in the section title using the instrument code and the channel identifier. The identifier convention is that ascending number corresponds to increasing wavelength, however, this need not be strictly adhered to, the only requirement is that all channels with solar contributions are numbered below those with only thermal contributions. (Thus for example, the order [Ch1=0.67, Ch2=0.87, Ch3=11] is conventional, [Ch1=0.87, Ch2=0.67, Ch3=11] is acceptable, [Ch1=0.67, Ch2=11, Ch3=0.87] is not acceptable. Modifications to these files should be limited to the system administrator. A sample specification file for the ATSR-2 3.7um channel is given below.
+Each channel for each instrument has an associated file giving its principal characteristics. The file name is constructed as in the section title using the instrument code and the channel identifier. The identifier convention is that ascending number corresponds to increasing wavelength. However, this need not be strictly adhered to. The only requirement is that all channels with solar contributions are numbered below those with only thermal contributions. (For example, the order [Ch1=0.67, Ch2=0.87, Ch3=11] is conventional, [Ch1=0.87, Ch2=0.67, Ch3=11] is acceptable, while [Ch1=0.67, Ch2=11, Ch3=0.87] is not acceptable.) Modifications to these files should be limited to the system administrator. A sample specification file for the ATSR-2 3.7um channel is given below.
 ```
 ATSR-2_Ch5.sad     % Channel characterisation file
 3.7 um             % Descriptor               SAD_CHAN()%Desc
 Ch5                % File ID                  SAD_CHAN()%Fileid
 2715.30            % Central wavenmuber       SAD_CHAN()%Wvn
-1                  % Thermal cource flag      SAD_CHAN()%Thermal%Flag
+1                  % Thermal source flag      SAD_CHAN()%Thermal%Flag
 238452.0           % Planck coefficient 1     SAD_CHAN()%Thermal%B1
 3885.87            % Planck coefficient 2     SAD_CHAN()%Thermal%B2
 -2.041717          % Planck coefficient 3     SAD_CHAN()%Thermal%T1 
@@ -134,7 +107,6 @@ The exact contents of the LUT files depend on which grid descriptors apply to th
 - Line n to end of file: LUT values (f8.3); stored in SAD_LUT( )%LUT(x, y, z, ...)
 
 For example, the RBD LUT files contain the following information:
-
 > Wavelength (f8.2). Store in ''SAD_LUT()%wavelength''  
 > no. of tau (i2), delta_Tau (f8.2). Check against ''SAD_CloudClass()%nTau''),  
 > Tau values (nTau * f8.3). First (1) stored in ''SAD_LUT()%Grid%!MinTau'', last (nTau) stored in ''%!MaxTau''  
@@ -149,33 +121,31 @@ For example, the RBD LUT files contain the following information:
 > RBD (f8.3) stored in ''SAD_LUT()%Solar%Rbd'' (chan_index, 1:ntau, 1:nsat, 1:nsun,1:nazi,1:nr)  (written left indices first)
 
 ## 4. Albedo file
-Provides the surface albedo and emissivity information. The variables in the file are: alb_abs_ch_numbers, emis_abs_ch_numbers, alb_data, emis_data.
+Provides the surface albedo and emissivity information. The variables in the file are: alb_abs_ch_numbers, emis_abs_ch_numbers, alb_data, emis_data, rho_0d_data, rho_0v_data, rho_dd_data, rho_dv_data.
 
 ## 5. Cloud flag file
-Cloud flags are assumed to be provided in a file separately to the MSI data. For ATSR-2 data, pre-processor code will generate a cloud flag file. See the section on image segmentation above. The variables in the file are: clfag.
+Cloud flags are assumed to be provided in a file separately to the MSI data. For ATSR-2 data, pre-processor code will generate a cloud flag file. See the section on image segmentation above. The variables in the file are: ann_phase, ann_phase_uncertainty, cccot_pre, cflag, cldmask, cldmask_uncertainty, cldtype, cphcot.
 
 ## 6. Geometry file
-ATSR MSI data includes geometric information, but in order to retain the functionality required for other data sources, it is assumed that a separate pixel based geometry file will be available. For ATSR images, this will be generated 'offline' by the pre-processor code. See the section on image segmentation above. The variables in the file are: solzen, satzen, solaz, relazi.
+ATSR MSI data includes geometric information, but in order to retain the functionality required for other data sources, it is assumed that a separate pixel-based geometry file will be available. The variables in the file are: solzen, satzen, solaz, sataz, relazi.
 
 ## 7. Geolocation file
 Latitude and longitude for each pixel, taken from the geolocation considerations of the original satellite data. The variables in the file are: lat, lon.
 
 ## 8. Land-sea file
-ORAC will not obtain the underlying surface character for a particular pixel but will assume a pixel based map is available via this file. For ATSR-2 processing, this will obtained by the pre-processor code. See the section on image segmentation below.  The variables in the file are: lsflag.
+ORAC will not obtain the underlying surface character for a particular pixel but will assume a pixel-based map is available via this file. For ATSR-2 processing, this will obtained by the pre-processor code. See the section on image segmentation below.  The variables in the file are: dem, lsflag, lusflag, nisemask.
 
 ## 9. LW-RTM file
-The longwave radiative transfer file supplies the atmospheric channel transmittances and radiance terms (see the ATBD) for the channels with thermal emission sources. The source of this file for ORAC prototyping and testing will be the Eumetsat RTM model. See the !Read_Lw_RTM module description for details of the Lw RTM file format and contents.  The variables in the file are: lw_channel_abs_ids, lw_channel_instr_ids, lw_channel_wvl, counter_lw, solza_lw, satza_lw, relazi_lw, emiss_lw, tac_lw, tbc_lw, rbs_up_lw, rac_up_lw, rac_down_lw.
+The longwave radiative transfer file supplies the atmospheric channel transmittances and radiance terms (see the ATBD) for the channels with thermal emission sources. The source of this file for ORAC prototyping and testing will be the Eumetsat RTM model. See the !Read_Lw_RTM module description for details of the Lw RTM file format and contents.  The variables in the file are: lw_channel_abs_ids, lw_channel_instr_ids, lw_channel_wvl, emiss_lw, tac_lw, tbc_lw, rbs_up_lw, rac_up_lw, rac_down_lw.
 
 ## 10. Imagery file
-To avoid the difficulties of ingesting multiple data formats from different imagers within the retrieval itself, this is managed within the preprocessing to produce this file summarising only the desired spectral information in a format approriate to ORAC. The variables in the file are: mis_instr_ch_numbers, msi_abs_ch_numbers, msi_abs_ch_wl, msi_ch_swflag, msi_ch_lwflag, msi_ch_procflag, time_data, msi_data.
-
-'''Image segmentation:''' The ORAC preprocessing allows for the image data to be read in "chunks" of a specified number of image rows, in order to reduce the memory required. It is unnecessary to hold the entire image arrays in memory when the processing of each pixel is independent of the rest of the image. The image data files (i.e. the multi-spectral image file and all associated files: geometry, location, land/sea flags and cloud flags) are written in image rows. An image row consists of all the channel values at each x location for a given y location within the image (or all the geometry/location/flags at each x for a given y). 
+To avoid the difficulties of ingesting multiple data formats from different imagers within the retrieval itself, this is managed within the pre-processing to produce this file summarising only the desired spectral information in a format appropriate to ORAC. The variables in the file are: msi_instr_ch_numbers, msi_abs_ch_wl, msi_ch_swflag, msi_ch_lwflag, msi_ch_view, time_data, msi_data, sd_data.
 
 ## 11. RTM profile file
-This file contains the level pressure and temperature information that was used in the RTM models. See the Read_Lw_RTM module description for details of the RTM profile file format and contents.  The variables in the file are: i_pw, j_pw, counter_pw, lon_pw, lat_pw, skint_pw, explnsp_pw, lsf_pw, satzen_pw, solzen_pw, pprofile_lev, tprofile_lev, gphprofile_lev.
+This file contains the level pressure and temperature information that was used in the RTM models. See the Read_Lw_RTM module description for details of the RTM profile file format and contents.  The variables in the file are: lon_rtm, lat_rtm, hprofile_rtm, o3profile_rtm, pprofile_rtm, qprofile_rtm, tprofile_rtm.
 
 ## 12. SW-RTM file
-The shortwave radiative transfer file supplies the atmospheric channel transmittances and radiance terms (see the ATBD) for the channels without thermal emission sources. The source of this file for ORAC prototyping and testing will be a modified LOWTRAN7 RTM model. See the Read_Sw_RTM module description for details of the Sw RTM file format and contents. The variables in the file are: sw_channel_abs_ids, sw_channel_instr_ids, sw_channel_wvl, solza_sw, satza_sw, relazi_sw, counter_sw, tac_sw, tbc_sw.
+The shortwave radiative transfer file supplies the atmospheric channel transmittances and radiance terms (see the ATBD) for the channels without thermal emission sources. The source of this file for ORAC prototyping and testing will be a modified LOWTRAN7 RTM model. See the Read_Sw_RTM module description for details of the Sw RTM file format and contents. The variables in the file are: sw_channel_abs_ids, sw_channel_instr_ids, sw_channel_wvl, tac_sw, tbc_sw.
 
-## 13. Wind vector file
-Provides wind vectors from derived from ECMWF data. The variables in the file are: uscan, vscan.
+## 13. Configuration file
+Provides dimension and arrays needed to initialise the reading of all the other files. The variables in the file are: alb_abs_ch_numbers, emis_abs_ch_numbers, msi_abs_ch_wl, msi_ch_lwflag, msi_ch_swflag, msi_ch_view, msi_instr_ch_numbers.
