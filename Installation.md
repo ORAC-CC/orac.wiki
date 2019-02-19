@@ -57,11 +57,11 @@ The recommended method to run the ORAC suite is with the provided Python script,
 - Is running ORAC on JASMIN;
 - Has access to the [Aerosol CCI](https://accounts.jasmin.ac.uk/services/group_workspaces/aerosol_cci/), [Cloud CCI](https://accounts.jasmin.ac.uk/services/group_workspaces/cloud_ecv/), and [NCEO Generic](https://accounts.jasmin.ac.uk/services/group_workspaces/nceo_generic/) group workspaces.
 
-If either of these are not true, or you wish to control other optional information, please [edit the file](https://github.com/ORAC-CC/orac/wiki/Running-ORAC#local-defaults) `${CONDA_PREFIX}/lib/python3.7/site-packages/pyorac/local_defaults.py`. (That file would need to be re-edited whenever the ORAC suite is updated. If you have a better solution, please raise an Issue.)
+If either of these are not true, or you wish to control other optional information, please [[edit the file|Running-ORAC#local-defaults]] `${CONDA_PREFIX}/lib/python3.7/site-packages/pyorac/local_defaults.py`. (That file would need to be re-edited whenever the ORAC suite is updated. If you have a better solution, please raise an Issue.)
 
 ## Medium: Compile ORAC from source
 
-ORAC can also be compiled from source using the Anaconda dependencies by adapting the [ORAC section](https://github.com/ORAC-CC/orac/wiki/Installation#orac) above. Make a clone of this repository and prepare the configuration with,
+ORAC can also be compiled from source using the Anaconda dependencies by adapting the [[ORAC section|Installation#orac]] above. Make a clone of this repository and prepare the configuration with,
 ```
 git clone git@github.com:ORAC-CC/orac.git
 cd orac
@@ -87,7 +87,7 @@ export ORAC_ARCH=${ORACDIR}/config/arch.gfortran.inc
 EOF
 ```
 
-You then need to [create a local defaults file](https://github.com/ORAC-CC/orac/wiki/Running-ORAC#local-defaults) in [tools/pyorac](https://github.com/ORAC-CC/orac/tree/master/tools). A generic example can be found in that directory while the specific example distributed with the binaries can be found in [feedstocks/orac](https://github.com/ORAC-CC/orac/tree/master/feedstocks/orac).
+You then need to [[create a local defaults file|Running-ORAC#local-defaults]] in [tools/pyorac](https://github.com/ORAC-CC/orac/tree/master/tools). A generic example can be found in that directory while the specific example distributed with the binaries can be found in [feedstocks/orac](https://github.com/ORAC-CC/orac/tree/master/feedstocks/orac).
 
 #### Compiling
 To compile the code,
