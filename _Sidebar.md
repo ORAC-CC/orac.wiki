@@ -4,7 +4,7 @@
   * [[Installation|Installation]]
   * [[Running ORAC|Running-ORAC]]
   * [[Example using the outputs|Using-output-files]]
-  * [[Which channels should I use?|MODIS-channels]]
+  * [[Which channels should I use?|Recommended-channel-combinations]]
   * [[How to run multi-layer retrievals|Multilayer]]
   * [[How to download new LUTs|Download-LUTs]]
   * [[How to generate new LUTs|Generate-LUTs]]
