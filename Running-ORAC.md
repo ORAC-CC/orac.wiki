@@ -143,3 +143,21 @@ This will process the day-time segment (`--day_flag`) of an AATSR file from 19 J
 regression.py -o /data/testoutput --l1_land_mask --procs 8 -r 1870 -C1
 ```
 This runs the six short, cloud regression tests (the default), saving the results to `/data/testoutput`. The L1 land/sea mask is used. Eight cores will be used and the result labelled as revision 1870. Any existing files of that pre-processor files of that revision will be kept (`-C1`). (This call was made during debugging, where the pre-processor worked fine but the main processor failed, so we had no need to repeat the successful steps.)
+
+### Troubleshooting
+
+The Python scripts in orac/tools are fairly simple wrappers for the code in orac/tools/pyorac. The files there are,
+- `arguments.py` defines all of the command line arguments for the various scripts and functions that check the inputs are valid;
+- `batch.py` defines the interface to call a batch queuing system;
+- `definitions.py` defines some classes used throughout the code. All satellite instruments and particle types need to be defined in here;
+- `drivers.py` contains functions that create driver files for each part of ORAC. This is where most of the work actually happens;
+- `local_defaults.py` defines the default locations that the scripts search for input files so you don't have to type the full paths every time;
+- `mappable.py` contains a class that used for plotting satellite swaths on maps (it's sort of like Mappoints from IDL);
+- `regression_tests.py` defines which files and pixels to run during testing;
+- `run.py` contains functions that call everything else (`process_all` contains everything needed to run ORAC);
+- `swath.py` contains a class that used for loading and filtering ORAC data;
+- `util.py` collects various routine functions used throughout the code.
+
+The most common error is an environment error. To run, the scripts require a number of external libraries to be installed and to be able to find the `orac/tools/pyorac` folder. The conda installation should do all of that. When something goes wrong, try `cd $ORACDIR/tools` (if that helps, it means `PYTHONPATH` hasn't been updated correctly). If you want to quickly check the scripts compile, call `orac.py -h` for the help prompt.
+
+The next most common error is from the `local_defaults.py` file pointing to folders that don't exist. That probably comes up as some sort of "File not found" error. Then there are file name errors. The script makes certain assumptions about the format for the input files and when those change, the script fails with unhelpful error messages from `drivers.py`.
