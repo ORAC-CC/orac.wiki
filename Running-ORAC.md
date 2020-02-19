@@ -94,7 +94,7 @@ Each of these has associated arguments to control the operation of ORAC. The sam
   * A78 for polluted maritime;
   * A79 for smoke;
   * EYJ for ash.
-- `--multilayer PHS CLS` sets the `--phase` and `--ret_class` for the upper layer in a multilayer retrieval.
+- `--multilayer PHS CLS` sets the `--phase` and `--ret_class` for the lower layer in a two-layer retrieval.
 - `--use_channels` set which channels should be used. Requested channels that weren't made available with `-c` are quietly ignored.
 - `--types` allows the user to limit which pixels are processed to those listed. Pixels are flagged by type in pre-processing as one of CLEAR, SWITCHED_TO_WATER, FOG, WATER, SUPERCOOLED, SWITCHED_TO_ICE, OPAQUE_ICE, CIRRUS, OVERLAP, PROB_OPAQUE_ICE, or PROB_CLEAR. By default, all are processed.
 - `--no_land` skips all land pixels;
