@@ -140,7 +140,7 @@ and can be downloaded from <http://nwpsaf.eu/site/software/rttov/downloads>. The
   * BEAM (EPR-API), used to read ENVISAT files, at <https://github.com/bcdev/epr-api>. We have produced a patch to read ATSR-2 data with the same software.
 - **Optional Dependencies** The following libraries are optional, but recommended, in the current ORAC code:
   * A SEVIRI Level 1.5 reader, at <https://github.com/gmcgarragh/seviri_util>.
-  * A Himawari HSD reader, which must be requested.
+  * A Himawari HSD reader, at <https://github.com/simonrp84/Himawari_HSD_Reader>.
   * The Fu-Liou broadband radiative transfer code at <https://www-cave.larc.nasa.gov/cgi-bin/lflcode/accesslfl.cgi>.
   * The Numerical Recipes code base which can be indirectly located through <http://numerical.recipes>
 
