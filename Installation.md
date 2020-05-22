@@ -12,9 +12,9 @@ You must have obtained these licenses before using any pre-compiled binaries rel
 
 There are three methods to install the ORAC processor. We currently only support Linux.
 
-## Easy: Install from binary
+## Easy: Pre-compiled binaries
 
-If you wish to use the code as-is, the ORAC software library and it's dependencies can be installed using the Anaconda package manager. Due to licensing issues, we cannot distribute the library through a public channel but it is available on the [JASMIN cluster](https://www.jasmin.ac.uk); just apply for access to the [Aerosol CCI group workspace](https://accounts.jasmin.ac.uk/services/group_workspaces/aerosol_cci/). If you are not eligible for access, please contact us on DEVORAC at jiscmail.ac.uk and we can direct you to the files.
+If you wish to use the code as-is (e.g. without compiling anything), the ORAC software library and it's dependencies can be installed using the Anaconda package manager. Due to licensing issues, we cannot distribute the library through a public channel but it is available on the [JASMIN cluster](https://www.jasmin.ac.uk); just apply for access to the [Aerosol CCI group workspace](https://accounts.jasmin.ac.uk/services/group_workspaces/aerosol_cci/). If you are not eligible for access, please contact us on DEVORAC at jiscmail.ac.uk and we can direct you to the files.
 
 #### Anaconda
 If you do not have a copy of the Anaconda package manager, it can be installed in the folder `$PREFIX` with,
@@ -61,7 +61,7 @@ If either of these are not true, or you wish to control other optional informati
 
 ## Medium: Compile ORAC from source
 
-ORAC can also be compiled from source using the Anaconda dependencies by adapting the [[ORAC section|Installation#orac]] above. Make a clone of this repository and prepare the configuration with,
+ORAC can also be compiled from source using the Anaconda dependencies by adapting the instructions above. Make a clone of this repository and prepare the configuration with,
 ```
 git clone git@github.com:ORAC-CC/orac.git
 cd orac
@@ -77,10 +77,10 @@ export ORACDIR=$PWD
 ```
 Note that we exported the path to the ORAC software for use later in these instructions.
 
-We then create the build environment, adding activation scripts, by,
+Then, go to [the dependencies file](https://github.com/ORAC-CC/orac/blob/master/feedstocks/dependencies.txt) and replace all instances of `file:///conda/conda-bld` with the path of your copy of the ORAC conda repository. We then create the build environment, adding activation scripts, by,
 ```
 conda activate
-conda create -y -n $NAME --override-channels -c $CHANNEL -c conda-forge -c anaconda orac gcc_linux-64 gxx_linux-64 gfortran_linux-64 bison flex
+conda create -y -n $NAME --override-channels -c $CHANNEL -c conda-forge -c anaconda --file $ORACDIR/feedstocks/dependencies.txt
 cat <<EOF >> "${CONDA_PREFIX}/envs/$NAME/etc/conda/activate.d/activate-orac.sh"
 export ORAC_LIB=${ORACDIR}/config/lib.inc
 export ORAC_ARCH=${ORACDIR}/config/arch.gfortran.inc
