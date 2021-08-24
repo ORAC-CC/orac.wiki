@@ -17,6 +17,7 @@ lapses.
 *  Dr G.R. McGarragh (OU)
 *  Dr C. Poulsen (STFC/RAL Space)
 *  Dr A.C. Povey (OU) 
+*  Dr A.T. Prata (OU) 
 *  Dr S.R. Proud (OU)
 *  Dr R. Siddans (STFC/RAL Space)
 *  Dr S. Stapelberg (DWD)
