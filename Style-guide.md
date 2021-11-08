@@ -66,7 +66,7 @@ The following initials are currently found within the code:
 |  GT  |Gareth Thomas     |  KS  |Kevin M. Smith    |  MJ  |Matthias Jerg     |
 |  MS  |Martin Stengel    |  OS  |Oliver Sus        |  SS  |Stefan Stapelberg |
 |  TN  |Tim Nightingale   |  WJ  |William Jones     |  SP  |Simon Proud |
-
+| ATP | Andrew T Prata
 
 ## Conventions for file naming 
 All text files will have the file extension “.txt” to distinguish them.
