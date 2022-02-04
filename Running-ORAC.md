@@ -161,3 +161,7 @@ The Python scripts in orac/tools are fairly simple wrappers for the code in orac
 The most common error is an environment error. To run, the scripts require a number of external libraries to be installed and to be able to find the `orac/tools/pyorac` folder. The conda installation should do all of that. When something goes wrong, try `cd $ORACDIR/tools` (if that helps, it means `PYTHONPATH` hasn't been updated correctly). If you want to quickly check the scripts compile, call `orac.py -h` for the help prompt.
 
 The next most common error is from the `local_defaults.py` file pointing to folders that don't exist. That probably comes up as some sort of "File not found" error. Then there are file name errors. The script makes certain assumptions about the format for the input files and when those change, the script fails with unhelpful error messages from `drivers.py`.
+
+Other common errors:
+- When multiple syntax errors happen, it means Python can't compile the code. Check your ORAC environment is activated (as you might be using the default Python version, which is rather old).
+- If you get error code -11, try `ulimit -s 500000` to increase your stack size. If that works, consider adding that line to your .bashrc file or the ORAC activation script.
