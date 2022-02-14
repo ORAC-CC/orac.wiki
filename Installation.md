@@ -10,37 +10,51 @@ You must have obtained these licenses before using any pre-compiled binaries rel
 
 # Installation
 
-There are three methods to install the ORAC processor. We currently only support Linux.
+There are three methods to install the ORAC processor. We currently only support Linux. Due to licensing issues, we cannot distribute the library through a public channel but it is available on the [JASMIN cluster](https://www.jasmin.ac.uk); just apply for access to the [Aerosol CCI group workspace](https://accounts.jasmin.ac.uk/services/group_workspaces/aerosol_cci/). If you are not eligible for access, please contact us on DEVORAC at jiscmail.ac.uk and we can direct you to the files.
 
-## Easy: Pre-compiled binaries
-
-If you wish to use the code as-is (e.g. without compiling or changing anything), the ORAC software library and it's dependencies can be installed using the Anaconda package manager. Due to licensing issues, we cannot distribute the library through a public channel but it is available on the [JASMIN cluster](https://www.jasmin.ac.uk); just apply for access to the [Aerosol CCI group workspace](https://accounts.jasmin.ac.uk/services/group_workspaces/aerosol_cci/). If you are not eligible for access, please contact us on DEVORAC at jiscmail.ac.uk and we can direct you to the files.
-
-#### Anaconda
-If you do not have a copy of the Anaconda package manager, it can be installed in the folder `$PREFIX` with,
+## conda
+[Conda](https://docs.conda.io/projects/conda/en/latest/user-guide/index.html) is a package manager to create virtual environments and install/update (largely Python) software. It can be installed in the folder `$PREFIX` with,
 ```
+PREFIX=/the/place/you/want/this/to/go
 TMPDIR=$(mktemp -d)
 pushd $TMPDIR
 wget "https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh"
 chmod 0700 Miniconda3-latest-Linux-x86_64.sh
 ./Miniconda3-latest-Linux-x86_64.sh -b -p "$PREFIX"
-. "$PREFIX"/etc/profile.d/conda.sh
+source "${PREFIX}/etc/profile.d/conda.sh"
 popd
 rm -rf $TMPDIR
 conda activate
 ```
-You may wish to add the lines `. "${PREFIX}/etc/profile.d/conda.sh"` and `conda activate` to your `.bashrc` (or other appropriate system file). Further details can be found [here](https://www.anaconda.com/distribution/).
+The script should edit your `.bashrc` to automatically load conda when you start an interactive shell. We recommend also installing `mamba` as it is substantially faster at installing packages. This is done with `conda install -y mamba` and, thereafter, you use `mamba install` or `update` rather than `conda install` or `update`.
 
-#### ORAC
-We recommend installing ORAC into a fresh environment as many of the dependencies clash with common packages from popular Anaconda channels and (until their new version fixes feature management) our installation is likely to break any existing environment. 
+### Default channels
+Conda distributes software through "channels", which can be a folder or web address. We can save effort pointing to that folder every time by setting up a symlink,
+```
+ln -s /gws/nopw/j04/aerosol_cci/conda_channel2/conda-bld $CONDA_PREFIX/conda-bld
+```
+where you must have access to the Aerosol CCI group workspace to access that folder. If not, replace that path with wherever you decompressed the ORAC channel. Thereafter, you can use `-c local` to tell conda to took in the ORAC channel for packages. (This is a bad idea if you ever intend to build your own packages with conda.) The instructions to follow assume you did this.
+
+We can further save effort by creating the file `.condarc` in your home folder to define the default channels that should be searched. We recommend the file contain,
+```
+channels:
+  - conda-forge
+  - anaconda
+  - avalentino
+  - defaults
+  - local
+```
+14 Feb 2022: At the moment, mamba cannot use the avalentino channel as it has unexpected formatting in its metadata. As such, the third line of the above should be removed if you wish to use mamba.
+
+## Minimal use: Pre-compiled binaries
+
+If you wish to use the code as-is (e.g. without compiling or changing anything), the ORAC software library and it's dependencies can be installed using conda. We recommend installing ORAC into a fresh environment as many of the dependencies clash with common packages from popular conda channels and (until they fix feature management) our installation is likely to break any existing environment. 
 
 To install ORAC call,
 ```
-conda create -y -n $NAME --override-channels -c $CHANNEL -c conda-forge -c anaconda orac
+conda create -y -n orac_release --override-channels -c local -c conda-forge -c anaconda orac pyorac python=3.8
 ```
-where `$NAME` is your desired name for the environment (e.g. orac) and `$CHANNEL` is the path to the ORAC channel. If you have access to the Aerosol CCI group workspace, `CHANNEL=/gws/nopw/j04/aerosol_cci/conda_channel2/conda-bld`. If not, `$CHANNEL` points to wherever you decompressed the ORAC channel.
-
-Those familiar with Anaconda may wish to update their `.condarc` file or `conda config` to include the new channel. If doing so, ensure it is given higher priority than `conda-forge` and `anaconda` as those channels clash with the ORAC channel.
+You may replace `orac_release` with any other name you desire and `local` with the path to the ORAC channel.
 
 #### Auxiliary files
 
@@ -53,15 +67,21 @@ These are stored in the [Aerosol](https://accounts.jasmin.ac.uk/services/group_w
 
 #### Python scripts
 
-The recommended method to run the ORAC suite is with the provided Python script, `orac.py`, which is installed alongside the libraries and described [[here|Running-ORAC]]. To avoid typing lengthy paths with every call, these scripts use a file called `local_defaults.py` to list the default locations of all auxiliary files. The version of that file distributed with the binaries assumes that a user:
+The recommended method to run the ORAC suite is with the provided Python script, `orac.py`, which is installed alongside the libraries and described [here](Running-ORAC). To avoid typing lengthy paths with every call, these scripts use a file called `local_defaults.py` to list the default locations of all auxiliary files. The version of that file distributed with the binaries assumes that a user:
 - Is running ORAC on JASMIN;
 - Has access to the [Aerosol CCI](https://accounts.jasmin.ac.uk/services/group_workspaces/aerosol_cci/), [Cloud CCI](https://accounts.jasmin.ac.uk/services/group_workspaces/cloud_ecv/), and [NCEO Generic](https://accounts.jasmin.ac.uk/services/group_workspaces/nceo_generic/) group workspaces.
 
-If either of these are not true, or you wish to control other optional information, please [[edit the file|Running-ORAC#local-defaults]] `${CONDA_PREFIX}/lib/python3.7/site-packages/pyorac/local_defaults.py`. (That file would need to be re-edited whenever the ORAC suite is updated. If you have a better solution, please raise an Issue.)
+If either of these are not true, or you wish to control other optional information, please [edit the file](Running-ORAC#local-defaults) `$CONDA_PREFIX/envs/orac_release/lib/python3.8/site-packages/pyorac/tools/pyorac/local_defaults.py`. (That file would need to be re-edited whenever the ORAC suite is updated. If you have a better solution, please raise an Issue.)
 
-## Medium: Compile ORAC from source
+A particularly important line of your local defaults is,
+```
+orac_lib  = os.environ["CONDA_PREFIX"] + '/share/orac/lib.inc'
+```
+which points the Python scripts to an ORAC settings file. This is something I need to get around to FIXING IN THE CONDA DISTRIBUTION.
 
-ORAC can also be compiled from source using the Anaconda dependencies by adapting the instructions above. Make a clone of this repository and prepare the configuration with,
+## Typical use: Compile ORAC from source
+
+ORAC can also be compiled from source using the conda dependencies by adapting the instructions above. Make a clone of the ORAC repository and prepare the configuration with,
 ```
 git clone https://github.com/ORAC-CC/orac.git
 cd orac
@@ -80,8 +100,8 @@ Note that we exported the path to the ORAC software for use later in these instr
 We create the build environment with,
 ```
 conda activate
-conda create -y -n ${NAME} --override-channels -c ${CHANNEL} -c conda-forge -c anaconda --file ${ORACDIR}/feedstocks/dependencies.openmpi.txt
-cat <<EOF >> "${CONDA_PREFIX}/envs/$NAME/etc/conda/activate.d/activate-orac.sh"
+conda env create -y -n orac_git --override-channels -c local -c conda-forge -c anaconda --file ${ORACDIR}/feedstocks/dependencies.openmpi.yml
+cat <<EOF >> "${CONDA_PREFIX}/envs/orac_git/etc/conda/activate.d/activate-orac.sh"
 export ORAC_LIB=${ORACDIR}/config/lib.inc
 export ORAC_ARCH=${ORACDIR}/config/arch.gfortran.inc
 EOF
