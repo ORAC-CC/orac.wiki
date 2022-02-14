@@ -28,7 +28,7 @@ conda activate
 ```
 The script should edit your `.bashrc` to automatically load conda when you start an interactive shell. We recommend also installing `mamba` as it is substantially faster at installing packages. This is done with `conda install -y mamba` and, thereafter, you use `mamba install` or `update` rather than `conda install` or `update`.
 
-### Default channels
+#### Default channels
 Conda distributes software through "channels", which can be a folder or web address. We can save effort pointing to that folder every time by setting up a symlink,
 ```
 ln -s /gws/nopw/j04/aerosol_cci/conda_channel2/conda-bld $CONDA_PREFIX/conda-bld
@@ -95,55 +95,76 @@ mkdir derived_products/broadband_fluxes/obj/bugsrad
 mkdir derived_products/broadband_fluxes/obj/fu_liou
 export ORACDIR=$PWD
 ```
-Note that we exported the path to the ORAC software for use later in these instructions.
+Note that we exported the path to the ORAC software for use later in these instructions. You will want to add this definition to your local environment (e.g. by putting it in your `.login` or `.bashrc` file) as the activation scripts below use it (you could hardcode the location but this allows you to easily use multiple ORAC versions, such as a release and development).
 
 We create the build environment with,
 ```
 conda activate
 conda env create -y -n orac_git --override-channels -c local -c conda-forge -c anaconda --file ${ORACDIR}/feedstocks/dependencies.openmpi.yml
-cat <<EOF >> "${CONDA_PREFIX}/envs/orac_git/etc/conda/activate.d/activate-orac.sh"
-export ORAC_LIB=${ORACDIR}/config/lib.inc
-export ORAC_ARCH=${ORACDIR}/config/arch.gfortran.inc
+```
+You may replace `orac_git` with any other name you desire and `local` with the path to the ORAC channel. We then copy over the activation/deactivation scripts,
+```
+SCRIPT_DIR=$CONDA_PREFIX/envs/orac_git/etc/conda
+for CHANGE in "activate" "deactivate"; do
+    mkdir -p "${SCRIPT_DIR}/${CHANGE}.d"
+    cp "${ORACDIR}/feedstocks/orac/${CHANGE}.sh" "${SCRIPT_DIR}/${CHANGE}.d/${CHANGE}-orac.sh"
+done
+cat <<EOF >> $SCRIPT_DIR/activate.d/activate-orac.sh
+# Point to this environment's libraries
+if [ -n "\${ORAC_LIB}" ]; then
+    export ORAC_LIB_SAVE="\${ORAC_LIB}"
+fi
+export ORAC_LIB="\${ORACDIR}/config/lib.conda.inc"
+if [ -n "\${ORAC_ARCH}" ]; then
+    export ORAC_ARCH_SAVE="\${ORAC_ARCH}"
+fi
+export ORAC_ARCH="\${ORACDIR}/config/arch.conda.inc"
+
+if [ -n "\${PYTHONPATH}" ]; then
+    export PYTHONPATH_SAVE="\${PYTHONPATH}"
+fi
+export PYTHONPATH="\${ORACDIR}/tools:\${PYTHONPATH}"
+EOF
+cat <<EOF >> $SCRIPT_DIR/deactivate.d/deactivate-orac.sh
+if [ -n "\${ORAC_LIB_SAVE}" ]; then
+    export ORAC_LIB="\${ORAC_LIB_SAVE}"
+    unset ORAC_LIB_SAVE
+else
+    unset ORAC_LIB
+fi
+if [ -n "\${ORAC_ARCH_SAVE}" ]; then
+    export ORAC_ARCH="\${ORAC_ARCH_SAVE}"
+    unset ORAC_ARCH_SAVE
+else
+    unset ORAC_ARCH
+fi
+
+if [ -n "\${PYTHONPATH_SAVE}" ]; then
+    export PYTHONPATH="\${PYTHONPATH_SAVE}"
+    unset PYTHONPATH_SAVE
+else
+    unset PYTHONPATH
+fi
 EOF
 ```
-We then copy over the activation/deactivation scripts,
-```
-conda activate ${NAME}
-cp ${ORACDIR}/feedstocks/orac/activate.sh ${CONDA_PREFIX}/etc/conda/activate.d/activate-orac.sh
-cp ${ORACDIR}/feedstocks/orac/deactivate.sh ${CONDA_PREFIX}/etc/conda/deactivate.d/deactivate-orac.sh
-conda deactivate
-```
+You'll see that we have added three clauses to the activation files. These define three environment variables,
+ - ORAC_LIB is used by the makefiles and Python scripts to direct ORAC to the location of the external libraries. Those are all in the conda installation.
+ - ORAC_ARCH is used by the makefiles to define the arguments given to the compiler.
+ - PYTHONPATH tells Python where to go looking for modules and we add the pyORAC directory to it. Other means of getting pyORAC into Python are available if you know what you're doing.
 
 You then need to [[create a local defaults file|Running-ORAC#local-defaults]] in [tools/pyorac](https://github.com/ORAC-CC/orac/tree/master/tools). A generic example can be found in that directory while the specific example distributed with the binaries can be found in [feedstocks/orac](https://github.com/ORAC-CC/orac/tree/master/feedstocks/orac).
-
-### Conda defaults (optional)
-You may want to specify some default channels for conda to search so you don't need to specify them in all future calls. However, this comes at the cost that if you want to make a "normal" Python environment, independent or ORAC, you would have to override the local channel. 
-
-The defaults are set by creating `.condarc` in your home directory with the contents,
-```
-channels:
-- local
-- conda-forge
-- anaconda
-- defaults
-```
-This lists which sources conda should use, in order of preference. For "local" to work, you need to make a symlink in your conda installation to the ORAC conda channel, which can be done with,
-```
-conda activate
-ln -s ${CHANNEL} ${CONDA_PREFIX}/conda-bld
-```
 
 ### Compiling
 To compile the code,
 ```
 cd $ORACDIR
-conda activate $NAME
+conda activate orac_git
 make
 ```
 
-## Hard: Compile all dependencies from source
+## Intense use: Compile all dependencies from source
 
-This is the previous method of installing ORAC and is not recommended for most users as many of these dependencies can be difficult to compile. If you intend to run on JASMIN, you may find [[this page|JASMIN]] useful as it outlines the existing libraries and resources.
+This is the previous method of installing ORAC and is not recommended for most users as many of these dependencies can be difficult to compile. If you intend to run on JASMIN, you may find [this page](JASMIN) useful as it outlines the existing libraries and resources.
 
 #### Prerequisites
 A Fortran 2003 compiler is required. The ORAC code is developed and tested on GNU/Linux platforms using gfortran (versions 4.4.7, 5.2.0, and 7.3.0), the Intel ifort compiler (versions 8.1, 12.1, and 15.0), and PGI (version 18.10). We expect other compilers will work with minimal effort and the code is also known to compile and run on MacOS using gfortran.
@@ -151,7 +172,7 @@ A Fortran 2003 compiler is required. The ORAC code is developed and tested on GN
 The bison and flex tools are required, both of which are standard development tools available on GNU/Linux. Version 3 of bison is preferred. Version 2 will work, but you must comment line 17 and uncomment line 22 [here](https://github.com/ORAC-CC/orac/blob/master/common/struct_parser.y).
 
 #### Libraries
-Numerous libraries are required by the ORAC code. For each, there is a directory in [feedstocks](https://github.com/ORAC-CC/orac/tree/master/feedstocks). The location of the source code is specified in the `meta.yaml` file under the `source:` tag with sub-headers,
+Numerous libraries are required by the ORAC code and their installation is explained [here](Building-the-dependencies). For each, there is a directory in [feedstocks](https://github.com/ORAC-CC/orac/tree/master/feedstocks). The location of the source code is specified in the `meta.yaml` file under the `source:` tag with sub-headers,
 - `git_url` pointing to a git repository;
 - `url` pointing to a downloadable tarball;
 - `path` pointing to files in the [feedstocks directory](https://github.com/ORAC-CC/orac/tree/master/feedstocks) which should be manually copied across (to the destination specified by `folder` or the top directory);
@@ -159,7 +180,7 @@ Numerous libraries are required by the ORAC code. For each, there is a directory
 
 The `build.sh` file outlines how we expect the library to be compiled, but should not be taken as definitive instructions for installation. The exact flags and patches required appear to be highly dependent on your machine architecture. If you are having difficulty, please email the ORAC Developer list (DEVORAC at jiscmail.ac.uk) for advice.
 
-Some specific notes:
+Some specific notes that may be of use to you but may have been fixed in later version:
 - Your Linux distribution may include some of these libraries already. If you are compiling them yourself (e.g. to include additional features), make doubly certain that your linker points to your compiled library and not the system default. *This is our most common cause of compilation difficulties.*
 - **EMOS library** The ECMWF EMOS library is currently required but has proven to be difficult to install (recommendations for an alternative happily accepted). It can be found at <https://software.ecmwf.int/wiki/display/EMOS/Releases>.
   * This library conflicts with the HDF library as both contain a routine called `init`, which is repaired with a patch. 
@@ -171,7 +192,7 @@ Some specific notes:
 - **NetCDF** The NetCDF library is required to read/write input/output files. The code has been successfully compiled with NetCDF versions 3 and 4 although NetCDF 4 is recommended. The core NetCDF C library and API is required along with the NetCDF Fortran API, which is shipped separately. They can be downloaded from the Unidata website: <http://www.unidata.ucar.edu/downloads/netcdf/index.jsp>
   * The library should be compiled from source with Fortran support enabled. If ORAC is to be run on a GNU/Linux machine, using the gfortran compiler, a pre-compiled version the NetCDF library can usually be installed directly using the distributions package manager. Both the NetCDF library and the associated development package, a.k.a "dev" package, should be installed.
 - **RTTOV** RTTOV is used to calculate the clear-sky transmittances and radiances
-and can be downloaded from <http://nwpsaf.eu/site/software/rttov/downloads>. The current version of ORAC requires versions 12; we recommend installing version 12.2.
+and can be downloaded from <http://nwpsaf.eu/site/software/rttov/downloads>. The current version of ORAC requires versions 13.
   * You will need to edit Makefile.local to point to your netCDF4 or HDF5 library directory. We recommend using HDF5 rather than netCDF4. The `rttov_compile.sh` script can be used to simplify compilation, we recommend compiling with OpenMP support (if appropriate to your architecture) as this enables a significant improvement in execution time.
   * You will also require the emissivity and BRDF atlases along with the RT coefficient files for any sensors you wish to process. At the time of writing, these could be found (at the same website) in:
     * uw_ir_emis_atlas_hdf5.tar
@@ -248,3 +269,4 @@ LD_LIBRARY_PATH=$(cd $ORACDIR/trunk/tools; python -c "import os; import orac_uti
 - 16-Oct-2016, Caroline Poulsen
 - 24-Mar-2017, Simon Proud
 - 19-Feb-2019, Adam Povey
+- 14-Feb-2022, Adam Povey
