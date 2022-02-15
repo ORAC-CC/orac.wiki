@@ -31,7 +31,7 @@ The primary executable of ORAC (in the [src folder](https://github.com/ORAC-CC/o
   - IRe/IRe2: SelmCtrl
   - IPc/IPc2: SelmCtrl
   - IFr: SelmMeas
-  - IFe2: SelmCtrl
+  - IFr2: SelmCtrl
   - ITs: SelmAux
   - ISS/ISP/ISG: SelmCtrl
   - IRs: SelmAux
@@ -40,7 +40,7 @@ The primary executable of ORAC (in the [src folder](https://github.com/ORAC-CC/o
   - IRe/IRe2: SelmCtrl
   - IPc: SelmMeas
   - IPc2: SelmCtrl
-  - IFr/IFe2: SelmCtrl
+  - IFr/IFr2: SelmCtrl
   - ITs: SelmAux
   - ISS/ISP/ISG: SelmCtrl
   - IRs: SelmAux
