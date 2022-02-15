@@ -39,7 +39,6 @@ We can further save effort by creating the file `.condarc` in your home folder t
 ```
 channels:
   - conda-forge
-  - anaconda
   - avalentino
   - defaults
   - local
@@ -102,7 +101,12 @@ We create the build environment with,
 conda activate
 conda env create -y -n orac_git --override-channels -c local -c conda-forge -c anaconda --file ${ORACDIR}/feedstocks/dependencies.openmpi.yml
 ```
-You may replace `orac_git` with any other name you desire and `local` with the path to the ORAC channel. We then copy over the activation/deactivation scripts,
+You may replace `orac_git` with any other name you desire and `local` with the path to the ORAC channel. 15-Feb-2022 ACP currently having trouble with that as mamba insists on using a broken gfortran version from the anaconda channel so I used the following explicit command,
+```
+mamba create --override-channels -c local -c conda-forge -n orac_git gcc_linux-64 gxx_linux-64 gfortran_linux-64 bison flex nr epr_api fu_liou hdf4 hdfeos2 "hdf5=*=mpi_openmpi_*" "libnetcdf=*=mpi_openmpi_*" "netcdf-fortran=*=mpi_openmpi_*" eccodes seviri_util "hsd_reader=*=mpi_openmpi_*" libemos "rttov<=12.2" numpy scipy netcdf4 h5py cf-units opencv matplotlib cartopy
+```
+
+We then copy over the activation/deactivation scripts,
 ```
 SCRIPT_DIR=$CONDA_PREFIX/envs/orac_git/etc/conda
 for CHANGE in "activate" "deactivate"; do
