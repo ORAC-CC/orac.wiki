@@ -153,6 +153,7 @@ The following fields are mandatory:
 * If you are receiving an error on a line with a string or filename, try surrounding it in "". Some characters (like a full stop) are meaningful to the software and need escaping.  
 * If trying to set an allocatable array, make sure it's length is declared before it's contents. In the above,  must be set before .  
 * The error 'flex parser jammed' probably means you misspelled the name of a variable or forgot an equals, comma, or semi-colon. (*At some point these errors will be made more useful.*)
+* Setting `tau_chans`, `r_e_chans`, `ir_chans`, or `ReChans` from the driver file isn't really supported. The issue is that the parser needs to know how long these arrays are, but there is no variable in `Ctrl` to specify it. Thus, I assume them to be of length 3, 2, 3, and 2 respectively. This, obviously, is rather limiting. I didn't worry about this as these variables, in theory, are hard-coded properties of the instruments.
 
 After running, [[two NetCDF files|Output-files]] should be produced.
 
