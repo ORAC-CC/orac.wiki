@@ -30,7 +30,6 @@ git checkout v1.0.6
 mkdir build
 cd build
 cmake -DCMAKE_INSTALL_PREFIX="$LIB_DIR" \
-      -DCMAKE_LIBRARY_PATH="$LIB_DIR/lib" \
       -DCMAKE_BUILD_TYPE="Release" \
       -G "Unix Makefiles" -Wno-dev ..
 make install -j8
@@ -46,7 +45,6 @@ patch -p1 -i $ORAC_DIR/feedstocks/epr_api/atsr2.patch
 mkdir build
 cd build
 cmake -DCMAKE_INSTALL_PREFIX="${LIB_DIR}" \
-      -DCMAKE_LIBRARY_PATH="${LIB_DIR}/lib" \
       -DCMAKE_BUILD_TYPE="Release" \
       -DCMAKE_C_FLAGS="-fPIC -w" \
       -DBUILD_TESTS="yes" \
@@ -55,7 +53,7 @@ make -j8
 make test
 make install
 ```
-The patch applied extends the functionality of the library to ATSR-2, which uses an almost identical format. A second patch (makefile.patch) is used when compiling within a virtual environment, for which the linker is defined by `$LD`.
+The patch applied extends the functionality of the library to ATSR-2, which uses an almost identical format. A second patch (makefile.patch) is used when compiling within a virtual environment (such as conda), for which the linker is defined by `$LD`.
 
 ## HDF4
 [Hierarchical Data Format 4](https://portal.hdfgroup.org/display/support/Download+HDF4) is an HDF Group library for opening manipulating scientific data. It can be installed via your package manager but that tends to be horribly out-of-date and doesn't necessarily install the Fortran hooks. It is installed via,
@@ -68,15 +66,13 @@ cp $ORAC_DIR/feedstocks/hdf4/HDF4options.cmake HDF4options.cmake
 ctest -S HDF4config.cmake,BUILD_GENERATOR=Unix,FORTRAN_LIBRARIES=ON,LIB_DIR="$LIB_DIR" -C Release -VV -O hdf4.log
 cd build
 make install
-# HDF removed the header file we use
+# HDF removed the header file we use; pull request 76 removes this dependency but this line generates the old file
 sed ../hdf-4.2.15/hdf/src/hdf.inc -e "s:^[Cc]:\!:" > $LIB_DIR/include/hdf.f90
 # Prevent clash with netcdf
 mv $LIB_DIR/bin/ncdump $LIB_DIR/bin/h4_ncdump
 mv $LIB_DIR/bin/ncgen $LIB_DIR/bin/h4_ncgen
 ```
-The patch increases the maximum number of files that can be opened, which is necessary when running multiple copies of ORAC simultaneously. This causes the test `f_hdftest1` to fail. The patch `$ORAC_DIR/feedstocks/hdf4/localenv.patch` is also necessary when compiling with gfortran >= 10.0 and/or using locally installed copies of SZip or JPEG.
-
-At some point we should work out what is supposed to replace `hdf.inc` in the CMake version of the library. The filename changes prevent a clobber with netCDF but you probably don't need these executables anyway.
+The patch increases the maximum number of files that can be opened, which is necessary when running multiple copies of ORAC simultaneously. This causes the test `f_hdftest1` to fail. The patch `$ORAC_DIR/feedstocks/hdf4/gnu11.patch` is also necessary when compiling with gfortran >= 10.0 and/or using locally installed copies of SZip or JPEG.
 
 An example of building with the configure version of the library is [in the feedstocks](https://github.com/ORAC-CC/orac/blob/master/feedstocks/hdf4/build.sh),
 ```
@@ -102,8 +98,41 @@ make installcheck
 ```
 We build our own version of this because you can't build the shared libraries at the same time as the Fortran hooks and conda-forge care about the former while we want the latter. There will be some way to fix this problem, but it's probably easier to just write our HDF4 code in C.
 
+It is possible to use the Git repository version of this code, for example,
+```
+mkdir hdf
+cd hdf
+git clone git@github.com:HDFGroup/hdf4
+mv hdf4 hdf-4.2.15
+pushd hdf-4.2.15
+git checkout hdf-4_2_15
+popd
+ln -s hdf-4.2.15/config/cmake/scripts/CTestScript.cmake CTestScript.cmake
+ln -s hdf-4.2.15/config/cmake/scripts/HDF4config.cmake HDF4config.cmake
+cp $ORAC_DIR/feedstocks/hdf4/HDF4options.cmake HDF4options.cmake
+ctest -S HDF4config.cmake,BUILD_GENERATOR=Unix,FORTRAN_LIBRARIES=ON,LIB_DIR="$LIB_DIR" \
+      -C "Release" -VV -O hdf4.log
+cd build
+make install
+```
+
 ## HDF-EOS2
-[The Earth Observing System](https://hdfeos.org/software/library.php) for HDF4 is maintained by Raytheon. In v3.0, they removed the Cmake install so we instead [follow the feedstocks](https://github.com/ORAC-CC/orac/blob/master/feedstocks/hdfeos2/build.sh) and use,
+[The Earth Observing System](https://hdfeos.org/software/library.php) for HDF4 is maintained by Raytheon. To build v2.20,
+```
+tar -xzf $TAR_DIR/HDF-EOS2.20v1.00.tar.Z
+cd hdfeos
+patch -p1 -i $ORAC_DIR/feedstocks/hdfeos2/SWapi.patch
+patch -p1 -i $ORAC_DIR/feedstocks/hdfeos2/string.patch
+patch -p1 -i $ORAC_DIR/feedstocks/hdfeos2/cmake.patch
+mkdir build
+cd build
+cmake -C $ORAC_DIR/feedstocks/hdfeos2/cacheinit.hdfeos.cmake -Wno-dev -DHDF4_DIR=$LIB_DIR/share/cmake -DCMAKE_INSTALL_PREFIX=$LIB_DIR -G "Unix Makefiles" ..
+make -j8
+make install
+```
+The test drivers are disabled in this build as they didn't write the linking scripts in cmake for several tests (which probably helped them decide to drop it). Should you be using a gfortran version < 7, you should delete the first patch in `$ORAC_DIR/feedstocks/hdfeos2/cmake.patch`.
+
+There is a v3.0 of this library, but they removed the Cmake install so we instead [follow the feedstocks](https://github.com/ORAC-CC/orac/blob/master/feedstocks/hdfeos2/build.sh) and use,
 ```
 tar -xzf $TAR_DIR/hdf-eos2-3.0-src.tar.gz
 cd hdf-eos2-3.0
@@ -123,21 +152,8 @@ make install
 cd include
 make install-includeHEADERS
 ```
-This skips `make check` as that doesn't define all of the required libraries. For this version, building the Fortran hooks disables the shared libraries.
+This skips `make check` as that doesn't define all of the required libraries. For this version, building the Fortran hooks disables the shared libraries. However, I have never built a functional version of this library and neither has anyone at Goddard so we recommend you ignore it.
 
-To build v2.20, which did have cmake,
-```
-tar -xzf $TAR_DIR/HDF-EOS2.20v1.00.tar.Z
-cd hdfeos
-patch -p1 -i $ORAC_DIR/feedstocks/hdfeos2/SWapi.patch
-patch -p1 -i $ORAC_DIR/feedstocks/hdfeos2/cmake.patch
-mkdir build
-cd build
-cmake -C $ORAC_DIR/feedstocks/hdfeos2/cacheinit.hdfeos.cmake -Wno-dev -DHDF4_DIR=$LIB_DIR/share/cmake -DCMAKE_INSTALL_PREFIX=$LIB_DIR -G "Unix Makefiles" ..
-make -j8
-make install
-```
-The test drivers are disabled in this build as they didn't write the linking scripts in cmake for several tests (which probably helped them decide to drop it). Should you be using a gfortran version < 7, you should delete the first patch in `$ORAC_DIR/feedstocks/hdfeos2/cmake.patch`.
 
 ## HDF5
 [Hierarchical Data Format 5](https://portal.hdfgroup.org/display/support/Downloads) is an HDF Group library for opening manipulating scientific data. It can be installed via your package manager but that tends to be horribly out-of-date and doesn't necessarily install the Fortran hooks. It is installed via,
@@ -187,14 +203,30 @@ make
 make test
 make install
 ```
-The test `ncdump_test_rcmerge` fails, but doesn't appear to be something we care about.
+For v4.8.1, the test `ncdump_test_rcmerge` fails, but doesn't appear to be something we care about.
+
+For v4.9.0 with gfortran, you must remove the `CMAKE_BUILD_TYPE` line as compiler optimisations break the library. This is a known issue and will hopefully be resolved.
+
+Compiling in a virtual environment is a bit of a pain. Various solutions exist and the one I'm currently using is,
+```
+cmake -DCMAKE_PREFIX_PATH="$CONDA_PREFIX:$LIB_DIR" \
+      -DLIBXML2_LIBRARY="$LIB_DIR/lib/libxml2.so" \
+      -DCMAKE_BUILD_TYPE="Release" \
+      -DENABLE_DAP=OFF \
+      -DBUILD_SHARED_LIBS=ON \
+      -DENABLE_HDF4=ON \
+      -DNC_EXTRA_DEPS=jpeg \
+      -DCMAKE_INSTALL_PREFIX="$LIB_DIR" \
+      -G "Unix Makefiles" -Wno-dev ${CMAKE_ARGS} ..
+```
+The problem is with cmake using a single path for all links, such that you cannot use any libraries in a location alongside ones you do not want to use. (For example, you want to use your system's libm but not its libnetcdf; that appears to not be possible here you'll need to ensure libm is in your virtual environment.) Troubleshooting involves looking carefully through the `libraries linked` output of cmake for any folders you don't want and adding variables of the form `NAME_LIBRARY=LOCATION` to force cmake to use it.
 
 ## netcdf-fortran
 These are the [Fortran hooks](https://www.unidata.ucar.edu/downloads/netcdf/) for libnetcdf. It builds by,
 ```
 git clone git@github.com:Unidata/netcdf-fortran.git
 cd netcdf-fortran
-git checkout v4.5.3
+git checkout v4.5.4
 mkdir build
 cd build
 cmake -DCMAKE_PREFIX_PATH="$LIB_DIR" \
@@ -203,100 +235,59 @@ cmake -DCMAKE_PREFIX_PATH="$LIB_DIR" \
       -DCMAKE_BUILD_TYPE="Release" \
       -DBUILD_SHARED_LIBS=ON \
       -DNC_EXTRA_DEPS=jpeg \
-      -DCMAKE_INSTALL_PREFIX="$LIB_DIR/netcdf-fortran" \
       -G "Unix Makefiles" -Wno-dev ..
 make
 make test
 make install
 ```
-where we've specified the location of libnetcdf.so precisely as there is some bug in the use of `CMAKE_PREFIX_PATH`. To build with gfortran from a conda environment, I had to append `$LIB_DIR` to `$LD_LIBRARY_PATH`.
+where we've specified the location of libnetcdf.so precisely as there is [some bug](https://github.com/Unidata/netcdf-fortran/issues/301) in the use of `CMAKE_PREFIX_PATH`. To build with gfortran from a conda environment, I had to append `$LIB_DIR` to `$LD_LIBRARY_PATH`.
+
+Traditionally, this is installed in a separate directory as it clobbers the C library. It appears to be possible to avoid that clobber by replacing the last line above with,
+```
+mv $LIB_DIR/include/netcdf.inc $LIB_DIR/include/netcdf.c.inc
+make install
+mv $LIB_DIR/include/netcdf.inc $LIB_DIR/include/netcdff.inc
+mv $LIB_DIR/include/netcdf.c.inc $LIB_DIR/include/netcdf.inc
+```
+It is left as an exercise for the future to work out what patch would implement the renaming of this single file.
 
 ## SEVIRI util
 Greg McGarragh put together this small Fortran library for reading SEVIRI data files. It is installed by,
 ```
 git clone git://github.com/gmcgarragh/seviri_util
 cd seviri_util
-cat > make.inc <<EOF
-# C compiler and C compiler flags
-
-CCFLAGS = -fPIC -O2
-
-# Fortran compiler and Fortan compiler flags (required for the Fortran
-# interface)
-F90      = \$(FC)
-F90FLAGS = -fPIC -O2
-
-LINKS = -lm
-
-# Uncomment to compile the Fortran interface and examples
-OBJECTS          += seviri_util_f90.o
-OPTIONAL_TARGETS += example_f90
-
-# Include and lib directories for non standard locations required by SEVIRI_util
-INCDIRS          += -I\$(LIB_DIR)/include
-LIBDIRS          += -L\$(LIB_DIR)/lib
-LINKS            += -lhdf5 -lnetcdf -ltiff -lm
-EOF
+cp $ORAC_DIR/feedstocks/seviri_util/make.inc make.inc
 make all
 cp libseviri_util.a $LIB_DIR/lib
 cp seviri_util.mod $LIB_DIR/include
 ```
-The repository doesn't include a Makefile or installation commands, so we do those ourself.
+
+Compiling in a virtual environment desires,
+```
+patch -p1 -i $ORAC_DIR/feedstocks/seviri_util/conda.patch
+PREFIX=$CONDA_PREFIX make all -j8
+```
+instead of the make line above.
 
 ## HSD reader
 Simon Proud put together this small Fortran library for reading Himawari data files. It is installed by,
 ```
 git clone git@github.com:simonrp84/Himawari_HSD_Reader.git
 cd Himawari_HSD_Reader
+cp $ORAC_DIR/feedstocks/hsd_reader/make.inc make.inc
 cp $ORAC_DIR/feedstocks/hsd_reader/Makefile Makefile
-cat > make.inc <<EOF
-# C compiler and C compiler flags
-
-#CC      = \$(CC)
-CCFLAGS = -g -O3 -cpp -I. -fopenmp
-
-# Fortran compiler and Fortan compiler flags (required for the Fortran
-# interface)
-F90      = \$(FC)
-F90FLAGS = -g -O3 -I. -ffree-line-length-0 -cpp -fcheck=bounds -fopenmp
-
-LINKS = -fopenmp -lm
-
-# Include and lib directories for non standard locations required by SEVIRI_util
-INCDIRS  += -I\$(LIB_DIR)/include -I\$(LIB_DIR)/netcdf-fortran/include -I.
-LIBDIRS  += -L\$(LIB_DIR)/lib -L\$(LIB_DIR)/netcdf-fortran/lib
-LINKS    += -lhdf5 -lhdf5_fortran -lhdf5_hl_fortran -lnetcdff -lnetcdf
-EOF
 make
 cp *.a $LIB_DIR/lib
 cp *.mod $LIB_DIR/include
 cp AHI $LIB_DIR/bin
 ```
-The repository doesn't include a Makefile or installation commands, so we do those ourself. When using ifort, you will instead desire `CCFLAGS = -g -O3 -I. -qopenmp` and `F90FLAGS = -g -O3 -I. -cpp -qopenmp`. When using a conda compiler, you will instead want,
-```
-# C compiler and C compiler flags
-
-CC      = \$(GCC)
-CCFLAGS = \$(CFLAGS) -cpp -fopenmp
-
-# Fortran compiler and Fortan compiler flags (required for the Fortran
-# interface)
-F90      = \$(GFORTRAN)
-F90FLAGS = \$(FFLAGS) -cpp -ffree-line-length-0 -fopenmp
-
-LINKS = \$(LDFLAGS) -fopenmp -lm
-
-# Include and lib directories for non standard locations required by SEVIRI_util
-INCDIRS  += -I\$(LIB_DIR)/include -I\$(LIB_DIR)/netcdf-fortran/include -I.
-LIBDIRS  += -L\$(LIB_DIR)/lib -L\$(LIB_DIR)/netcdf-fortran/lib
-LINKS    += -lhdf5 -lhdf5_fortran -lhdf5_hl_fortran -lnetcdff -lnetcdf
-```
+The repository doesn't include a Makefile or installation commands, so we do those ourselves. When using ifort, you will instead desire `CCFLAGS = -g -O3 -I. -qopenmp` and `F90FLAGS = -g -O3 -I. -cpp -qopenmp`. When using a conda compiler, you will conda.patch in the feedstocks folder.
 
 ## ecCodes
 [ecCodes](https://confluence.ecmwf.int/display/ECC) is a replacement for GRIB-API, a set of tools for manipulating GRID and other file formats developed by ECMWF. It is installed by,
 ```
-tar -zxf $TAR_DIR/eccodes-2.24.0-Source.tar.gz
-cd eccodes-2.24.0-Source
+tar -zxf $TAR_DIR/eccodes-2.26.0-Source.tar.gz
+cd eccodes-2.26.0-Source
 mkdir build
 cd build
 cmake -DCMAKE_PREFIX_PATH="$LIB_DIR" \
@@ -327,16 +318,7 @@ make
 make test
 make install
 ```
-The cmake command is slight adjusted for compilation with a conda compiler to point the linker in the right direction,
-```
-LDFLAGS="${LDFLAGS} -L$LIB_DIR/lib" cmake -DCMAKE_PREFIX_PATH="$LIB_DIR" \
-      -DECCODES_PATH="$LIB_DIR" \
-      -DFFTW_PATH="$LIB_DIR" \
-      -DENABLE_GRIBEX_ABORT=OFF \
-      -DCMAKE_INSTALL_PREFIX="$LIB_DIR" \
-      -DCMAKE_Fortran_FLAGS='-fallow-argument-mismatch' \
-      -G "Unix Makefiles" -Wno-dev ..
-```
+More recent versions of gfortran also require `-DCMAKE_Fortran_FLAGS='-fallow-argument-mismatch'`.
 
 
 # Things We Aren't Legally Supposed To Distribute
@@ -357,7 +339,7 @@ make -j8
 cp libnr.a $LIB_DIR/lib
 ```
 
-The Makefile included in that package is hardcoded for gfortran compilation. The following patch allows ifort compilation,
+The Makefile included in that package is hardcoded for gfortran compilation. A patch is included in the feedstocks directory for compilation in a virtual environment (i.e. conda). The following patch allows ifort compilation,
 ```
 patch -p1 <<EOF
 Subject: Replace compiler with ifort
@@ -406,13 +388,23 @@ make check
 make install -j${CPU_COUNT}
 ```
 
+You may wish to remove the file `psdes.f` from the compilation as it fills 4-bit integers with 16-bit hex variables and some compilers do not like that.
+```
+--- a/Makefile 2021-11-30 16:40:20.000000000 +0000
++++ b/Makefile 2022-07-06 16:52:13.027626717 +0100
+@@ -230,3 +230,2 @@
+            probks.o \\
+-           psdes.o \\
+            pwt.o \\
+```
+
 ## RTTOV
 [Radiative Transfer for TOVs](https://nwp-saf.eumetsat.int/site/software/rttov/download/#Software) is a fast radiative transfer code developed by the Met Office for NWP SAF. You must agree to appropriate licenses by creating an account through their portal to download the source. It is installed by,
 ```
-mkdir rttov130
-cd rttov130
-tar -xf $TAR_DIR/rttov130.tar.xz
-patch -p1 -i $ORAC_DIR/feedstocks/rttov/local2.patch
+mkdir rttov131
+cd rttov131
+tar -xf $TAR_DIR/rttov131.tar.xz
+patch -p1 -i $ORAC_DIR/feedstocks/rttov/local.patch
 rm -rf rtcoef_rttov13
 ln -s $RTTOV_DIR rtcoef_rttov13
 REL_PATH=`python -c "import os.path; print(os.path.relpath('$LIB_DIR', '$PWD'))"`
@@ -436,7 +428,7 @@ These libraries should be included within your system's default install, and kep
 ```
 tar -zxf $TAR_DIR/fftw-3.3.10.tar.gz
 cd fftw-3.3.10
-./configure --exec-prefix=$LIB_DIR --prefix=$LIB_DIR --enable-shared CFLAGS=-fPIC
+./configure --exec-prefix=$LIB_DIR --prefix=$LIB_DIR --enable-shared
 make -j8
 make check
 make install
@@ -455,14 +447,27 @@ cmake -DCMAKE_INSTALL_PREFIX="$LIB_DIR" \
       -DCMAKE_BUILD_TYPE="Release" \
       -DBUILD_SHARED_LIBS="ON" \
       -DJPEG_PACKAGE_EXT="" \
-      -DJPEG_BUILD_EXAMPLES="OFF" \
       -DBUILD_TESTING="ON" \
-      -DCMAKE_C_FLAGS="-fPIC" \
       -G "Unix Makefiles" -Wno-dev ..
 make install -j8
 ```
 
-Some versions of the installation require the setting of symlinks as the libraries are appended with `-static` and `-shared`.
+This uses an older version of the library as they removed the cmake build suite. Some versions of the installation require the setting of symlinks as the libraries are appended with `-static` and `-shared`.
+
+## XML2
+[XML2](https://www.linuxfromscratch.org/blfs/view/svn/general/libxml2.html) is a parsing library used by HDF. Installation is done with,
+```
+tar -xf $TAR_DIR/libxml2-2.9.14.tar.xz
+pushd libxml2-2.9.14/
+./configure --prefix="$LIB_DIR" \
+            --with-python="$CONDA_PREFIX/bin/python3" \
+            --with-history \
+            --disable-static
+make -j8
+make check
+make install
+```
+You should replace `$CONDA_PREFIX` with an appropriate path for your system.
 
 ## ZLib
 [Z](https://zlib.net/) is a compression library used by netCDF and HDF. Installation is done with,
