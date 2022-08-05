@@ -2,7 +2,6 @@
 
 Some dependencies of the ORAC library require users to obtain a license. Before installing the software, please review the terms and conditions at the following sites:
 - [Numerical Recipes for C](http://numerical.recipes/);
-- [SZip](https://support.hdfgroup.org/doc_resource/SZIP/);
 - [Fu-Liou](https://www-cave.larc.nasa.gov/cgi-bin/lflcode/accesslfl.cgi);
 - [RTTOV](https://www.nwpsaf.eu/site/software/rttov/download/#Software).
 
@@ -51,7 +50,7 @@ If you wish to use the code as-is (e.g. without compiling or changing anything),
 
 To install ORAC call,
 ```
-conda create -y -n orac_release --override-channels -c local -c conda-forge -c anaconda orac pyorac python=3.8
+conda create -y -n orac_release --override-channels -c local -c conda-forge orac pyorac python
 ```
 You may replace `orac_release` with any other name you desire and `local` with the path to the ORAC channel.
 
@@ -60,8 +59,8 @@ You may replace `orac_release` with any other name you desire and `local` with t
 ORAC requires a variety of satellite, meteorological, and geographical data to run. A brief summary of them can be found [here](https://github.com/ORAC-CC/orac/blob/master/tools/pyorac/local_defaults.py.example). A more detailed summary SHOULD BE DRAFTED.
 
 The code requires a number of Static Application Data (SAD) files,
-  - instrument channel characteristics (one file per instrument channel),
-  - aerosol or cloud radiative properties for each supported cloud class in each instrument channel (Look Up Tables).
+ - instrument channel characteristics (one file per instrument channel),
+ - aerosol or cloud radiative properties for each supported cloud class in each instrument channel (Look Up Tables).
 These are stored in the [Aerosol](https://accounts.jasmin.ac.uk/services/group_workspaces/aerosol_cci/) and [Cloud CCI](https://accounts.jasmin.ac.uk/services/group_workspaces/cloud_ecv/) group workspaces or can be requested from us.
 
 #### Python scripts
@@ -74,7 +73,7 @@ If either of these are not true, or you wish to control other optional informati
 
 A particularly important line of your local defaults is,
 ```
-orac_lib  = os.environ["CONDA_PREFIX"] + '/share/orac/lib.inc'
+ORAC_LIB  = os.environ["CONDA_PREFIX"] + '/share/orac/lib.inc'
 ```
 which points the Python scripts to an ORAC settings file. This is something I need to get around to FIXING IN THE CONDA DISTRIBUTION.
 
@@ -99,12 +98,9 @@ Note that we exported the path to the ORAC software for use later in these instr
 We create the build environment with,
 ```
 conda activate
-conda env create -y -n orac_git --override-channels -c local -c conda-forge -c anaconda --file ${ORACDIR}/feedstocks/dependencies.openmpi.yml
+conda env create -y --file ${ORACDIR}/feedstocks/dependencies.openmpi.yml
 ```
-You may replace `orac_git` with any other name you desire and `local` with the path to the ORAC channel. 15-Feb-2022 ACP currently having trouble with that as mamba insists on using a broken gfortran version from the anaconda channel so I used the following explicit command,
-```
-mamba create --override-channels -c local -c conda-forge -n orac_git gcc_linux-64 gxx_linux-64 gfortran_linux-64 bison flex nr epr_api fu_liou hdf4 hdfeos2 "hdf5=*=mpi_openmpi_*" "libnetcdf=*=mpi_openmpi_*" "netcdf-fortran=*=mpi_openmpi_*" eccodes seviri_util "hsd_reader=*=mpi_openmpi_*" libemos rttov numpy scipy netcdf4 h5py cf-units opencv matplotlib cartopy
-```
+You may select the name of the environment, which defaults to orac_git, using `-n YOUR_NAME`. If the ORAC conda channel is not local to your anaconda installation, use `--override-channels -c PATH_TO_CHANNEL -c conda-forge`. You may replace the second `conda` above with `mamba`, which is faster. If you desire single-threaded compilation (which is required on JASMIN's LOTUS cluster), replace `openmpi` with `nompi`.
 
 We then copy over the activation/deactivation scripts,
 ```
@@ -127,7 +123,7 @@ export ORAC_ARCH="\${ORACDIR}/config/arch.conda.inc"
 if [ -n "\${PYTHONPATH}" ]; then
     export PYTHONPATH_SAVE="\${PYTHONPATH}"
 fi
-export PYTHONPATH="\${ORACDIR}/tools:\${PYTHONPATH}"
+export PYTHONPATH="\${ORACDIR}/tools:\${CONDA_PREFIX}/lib:\${PYTHONPATH}"
 EOF
 cat <<EOF >> $SCRIPT_DIR/deactivate.d/deactivate-orac.sh
 if [ -n "\${ORAC_LIB_SAVE}" ]; then
@@ -154,7 +150,7 @@ EOF
 You'll see that we have added three clauses to the activation files. These define three environment variables,
  - ORAC_LIB is used by the makefiles and Python scripts to direct ORAC to the location of the external libraries. Those are all in the conda installation.
  - ORAC_ARCH is used by the makefiles to define the arguments given to the compiler.
- - PYTHONPATH tells Python where to go looking for modules and we add the pyORAC directory to it. Other means of getting pyORAC into Python are available if you know what you're doing.
+ - PYTHONPATH tells Python where to go looking for modules. We add the pyORAC directory to it, as well as the conda library folder where RTTOV's Python wrapper is stored. Other means of getting pyORAC into Python are available if you know what you're doing.
 
 You then need to [[create a local defaults file|Running-ORAC#local-defaults]] in [tools/pyorac](https://github.com/ORAC-CC/orac/tree/master/tools). A generic example can be found in that directory while the specific example distributed with the binaries can be found in [feedstocks/orac](https://github.com/ORAC-CC/orac/tree/master/feedstocks/orac).
 
@@ -171,7 +167,7 @@ make
 This is the previous method of installing ORAC and is not recommended for most users as many of these dependencies can be difficult to compile. If you intend to run on JASMIN, you may find [this page](JASMIN) useful as it outlines the existing libraries and resources.
 
 #### Prerequisites
-A Fortran 2003 compiler is required. The ORAC code is developed and tested on GNU/Linux platforms using gfortran (versions 4.4.7, 5.2.0, and 7.3.0), the Intel ifort compiler (versions 8.1, 12.1, and 15.0), and PGI (version 18.10). We expect other compilers will work with minimal effort and the code is also known to compile and run on MacOS using gfortran.
+A Fortran 2003 compiler is required. The ORAC code is developed and tested on GNU/Linux platforms using gfortran (versions 7.5.0, 12.1.0), the Intel ifort compiler (versions 17, 18.0.5), and PGI (version 21.9-0). We expect other compilers will work with minimal effort and the code is also known to compile and run on MacOS using gfortran.
 
 The bison and flex tools are required, both of which are standard development tools available on GNU/Linux. Version 3 of bison is preferred. Version 2 will work, but you must comment line 17 and uncomment line 22 [here](https://github.com/ORAC-CC/orac/blob/master/common/struct_parser.y).
 
@@ -203,7 +199,7 @@ and can be downloaded from <http://nwpsaf.eu/site/software/rttov/downloads>. The
     * uw_ir_emis_atlas_covariances_hdf5.tar
   * The RT coefficient files for ORAC-supported sensors are included as part of the RTTOV distribution. Any future coefficient updates will be available from <https://nwpsaf.eu/site/software/rttov/download/coefficients/coefficient-download/>
 - No issues have yet been encountered installing the following libraries with their default settings:
-  * HDF4 and 5 which use the SZIP, ZLIB, and JPEG libraries. These can be found at <http://www.hdfgroup.org>;
+  * HDF4 and 5 which use the AEC, ZLIB, and JPEG libraries. These can be found at <http://www.hdfgroup.org>;
   * HDF-EOS, which can be found at the same site (`CFLAGS=-Df2cFortran` may be required);
   * The ECMWF ecCodes API at <https://confluence.ecmwf.int//display/ECC/ecCodes+Home>;
   * BEAM (EPR-API), used to read ENVISAT files, at <https://github.com/bcdev/epr-api>. We have produced a patch to read ATSR-2 data with the same software.
