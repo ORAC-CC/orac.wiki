@@ -50,9 +50,12 @@ If you wish to use the code as-is (e.g. without compiling or changing anything),
 
 To install ORAC call,
 ```
-conda create -y -n orac_release --override-channels -c local -c conda-forge orac pyorac python
+conda create -y -n orac_release --override-channels -c local -c conda-forge pyorac
 ```
-You may replace `orac_release` with any other name you desire and `local` with the path to the ORAC channel.
+You may replace `orac_release` with any other name you desire and `local` with the path to the ORAC channel. If you would like multi-threaded processing instead call,
+```
+conda create -y -n orac_release --override-channels -c local -c conda-forge pyorac "orac=*=mpi_openmpi*"
+```
 
 #### Auxiliary files
 
@@ -65,17 +68,18 @@ These are stored in the [Aerosol](https://accounts.jasmin.ac.uk/services/group_w
 
 #### Python scripts
 
-The recommended method to run the ORAC suite is with the provided Python script, `orac.py`, which is installed alongside the libraries and described [here](Running-ORAC). To avoid typing lengthy paths with every call, these scripts use a file called `local_defaults.py` to list the default locations of all auxiliary files. The version of that file distributed with the binaries assumes that a user:
+The recommended method to run the ORAC suite is with the provided Python script, `orac.py`, which is installed by `pyorac` and is described [here](Running-ORAC). To avoid typing lengthy paths with every call, these scripts use a file called `local_defaults.py` to list the default locations of all auxiliary files. The version of that file distributed with the binaries assumes that a user:
 - Is running ORAC on JASMIN;
 - Has access to the [Aerosol CCI](https://accounts.jasmin.ac.uk/services/group_workspaces/aerosol_cci/), [Cloud CCI](https://accounts.jasmin.ac.uk/services/group_workspaces/cloud_ecv/), and [NCEO Generic](https://accounts.jasmin.ac.uk/services/group_workspaces/nceo_generic/) group workspaces.
 
-If either of these are not true, or you wish to control other optional information, please [edit the file](Running-ORAC#local-defaults) `$CONDA_PREFIX/envs/orac_release/lib/python3.8/site-packages/pyorac/tools/pyorac/local_defaults.py`. (That file would need to be re-edited whenever the ORAC suite is updated. If you have a better solution, please raise an Issue.)
+If either of these are not true, or you wish to control other optional information, please [edit the file](Running-ORAC#local-defaults) `$CONDA_PREFIX/envs/orac_release/lib/python{pyversion}/site-packages/pyorac/tools/pyorac/local_defaults.py`, where `${pyversion} is the main release number you have installed, of the form 3.X, and can be determined with `python --version` 
 
-A particularly important line of your local defaults is,
+An example local defaults is kept at [here](https://github.com/ORAC-CC/orac/blob/master/tools/pyorac/local_defaults.py.example). For this minimal installation, you will desire:
 ```
+ORAC_DIR = os.environ["CONDA_PREFIX"] + "/bin"
 ORAC_LIB  = os.environ["CONDA_PREFIX"] + '/share/orac/lib.inc'
 ```
-which points the Python scripts to an ORAC settings file. This is something I need to get around to FIXING IN THE CONDA DISTRIBUTION.
+which points the Python scripts to an ORAC settings file.
 
 ## Typical use: Compile ORAC from source
 
