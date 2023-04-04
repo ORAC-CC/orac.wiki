@@ -30,7 +30,7 @@ The script should edit your `.bashrc` to automatically load conda when you start
 #### Default channels
 Conda distributes software through "channels", which can be a folder or web address. We can save effort pointing to that folder every time by setting up a symlink,
 ```
-ln -s /gws/nopw/j04/aerosol_cci/conda_channel2/conda-bld $CONDA_PREFIX/conda-bld
+ln -s /gws/nopw/j04/aerosol_cci/conda_channel $CONDA_PREFIX/conda-bld
 ```
 where you must have access to the Aerosol CCI group workspace to access that folder. If not, replace that path with wherever you decompressed the ORAC channel. Thereafter, you can use `-c local` to tell conda to took in the ORAC channel for packages. (This is a bad idea if you ever intend to build your own packages with conda.) The instructions to follow assume you did this.
 
