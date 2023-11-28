@@ -41,7 +41,7 @@ The filename convention used for our data is structured as follows:
 6. **MicrophysicalModel**: A three-digit code representing particle microphysics, backwards compatible with old LUT naming (e.g., a70 for aerosol dust model).
 7. **Version**: LUT version.
 
-## LUT Version 2 (V2) Creation Code
+## LUT Version 2 Creation Code
 
 The code to create these V2 Look-Up Tables (LUTs) is currently **in development**. We plan to add it to GitHub once it is sufficiently robust.
 
