@@ -1,8 +1,5 @@
 To download LUTS go to https://gws-access.jasmin.ac.uk/public/oracluts/
 
-The file naming convention is
-== Filename Convention ==
-
 The filename convention used for our data is structured as follows:
 <source>
 platform_instrument_mb_substance_atmosphericmodel_microphysicalmodel_version.nc
