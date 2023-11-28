@@ -8,22 +8,27 @@ The filename convention used for our data is structured as follows:
 platform_instrument_mb_substance_atmosphericmodel_microphysicalmodel_version.nc
 </source>
 
+## Filename Convention
+
+The filename convention used for our data is structured as follows:
+
+`platform_instrument_mb_substance_atmosphericmodel_microphysicalmodel_version.nc`
 
 ### Components of the Filename
 
-1. **platform**: Satellite platform.
-2. **instrument**: Satellite instrument.
-3. **mb**: 
+1. **Platform**: Satellite platform.
+2. **Instrument**: Satellite instrument.
+3. **Mb**:
    - `m` for monochromatic calculation.
    - `b` for band calculation weighted by the spectral response function.
-4. **substance**: Composition of the particulate. Options include:
-   - liquid-water
-   - water-ice
-   - aerosol
-   - biomass
-   - volcanic-ash
-   - sulphuric-acid
-5. **atmosphericmodel**: Code denoting the atmospheric forward model. 
+4. **Substance**: Composition of the particulate. Options include:
+   - Liquid-water
+   - Water-ice
+   - Aerosol
+   - Biomass
+   - Volcanic-ash
+   - Sulphuric-acid
+5. **AtmosphericModel**: Code denoting the atmospheric forward model.
    - `00`: Cloud atmospheric forward model, no Rayleigh scattering.
    - `01`: Cloud atmospheric forward model, includes Rayleigh scattering.
    - `1X`: Aerosol atmospheric forward model. 'X' denotes the gaseous model:
@@ -34,41 +39,14 @@ platform_instrument_mb_substance_atmosphericmodel_microphysicalmodel_version.nc
      - `5` = Subarctic Winter
      - `6` = 1976 US Standard
 
-   Note: The atmospheric forward model codes `aerosol`, `cloud`, and `multilevel` do not constrain the choice of microphysical models. For example, you could run the `cloud` atmospheric forward model using the `biomass` microphysical model.
+   > Note: The atmospheric forward model codes `aerosol`, `cloud`, and `multilevel` do not constrain the choice of microphysical models. For example, you could run the `cloud` atmospheric forward model using the `biomass` microphysical model.
 
-6. **microphysicalmodel**: A three-digit code representing particle microphysics, backwards compatible with old LUT naming (e.g., a70 for aerosol dust model).
-7. **version**: LUT version.
-
-
+6. **MicrophysicalModel**: A three-digit code representing particle microphysics, backwards compatible with old LUT naming (e.g., a70 for aerosol dust model).
+7. **Version**: LUT version.
 
 
-=== Components of the Filename ===
 
-# '''platform''': Satellite platform.
-# '''instrument''': Satellite instrument.
-# '''mb''': 
-#* ''m'' for monochromatic calculation.
-#* ''b'' for band calculation weighted by the spectral response function.
-# '''substance''': Composition of the particulate. Options include:
-#* liquid-water
-#* water-ice
-#* aerosol
-#* biomass
-#* volcanic-ash
-#* sulphuric-acid
-# '''atmosphericmodel''': Code denoting the atmospheric forward model. 
-#* ''00'': Cloud atmospheric forward model, no Rayleigh scattering.
-#* ''01'': Cloud atmospheric forward model, includes Rayleigh scattering.
-#* ''1X'': Aerosol atmospheric forward model. 'X' denotes the gaseous model:
-#** ''1'' = Tropical Atmosphere
-#** ''2'' = Midlatitude Summer
-#** ''3'' = Midlatitude Winter
-#** ''4'' = Subarctic Summer
-#** ''5'' = Subarctic Winter
-#** ''6'' = 1976 US Standard
-#: Note: The atmospheric forward model codes ''aerosol'', ''cloud'', and ''multilevel'' do not constrain the choice of microphysical models. For example, you could run the ''cloud'' atmospheric forward model using the ''biomass'' microphysical model.
-# '''microphysicalmodel''': A three-digit code representing particle microphysics, backwards compatible with old LUT naming (e.g., a70 for aerosol dust model).
-# '''version''': LUT version.
+
 
 
 The LUTs without the "imager" tag are monochromatic where the optical properties are taken at the center of the channel. These use Bryan's "spectral" properties provided as a function wavelength at a resolution safe for linear interpolation to the exact wavelength of interest. The imager LUTs are where Bryan convolves the "spectral" properties to the instrument channel response functions. These properties are provided as a function of instrument channel. Since the properties are from 2014 for some instruments (SLSTR) there are no imager properties so we must use the monochromatic LUTs.
