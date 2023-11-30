@@ -87,7 +87,6 @@ ORAC can also be compiled from source using the conda dependencies by adapting t
 ```
 git clone https://github.com/ORAC-CC/orac.git
 cd orac
-patch -p1 -i feedstocks/orac/make.patch
 mkdir common/obj
 mkdir pre_processing/obj
 mkdir src/obj
