@@ -11,28 +11,86 @@ You must have obtained these licenses before using any pre-compiled binaries rel
 
 There are three methods to install the ORAC processor. We currently only support Linux. Due to licensing issues, we cannot distribute the library through a public channel but it is available on the [JASMIN cluster](https://www.jasmin.ac.uk); just apply for access to the [Aerosol CCI group workspace](https://accounts.jasmin.ac.uk/services/group_workspaces/aerosol_cci/). If you are not eligible for access, please contact us on DEVORAC at jiscmail.ac.uk and we can direct you to the files.
 
-## conda
-[Conda](https://docs.conda.io/projects/conda/en/latest/user-guide/index.html) is a package manager to create virtual environments and install/update (largely Python) software. It can be installed in the folder `$PREFIX` with,
-```
-PREFIX=/the/place/you/want/this/to/go
-TMPDIR=$(mktemp -d)
-pushd $TMPDIR
-wget "https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh"
-chmod 0700 Miniconda3-latest-Linux-x86_64.sh
-./Miniconda3-latest-Linux-x86_64.sh -b -p "$PREFIX"
-source "${PREFIX}/etc/profile.d/conda.sh"
-popd
-rm -rf $TMPDIR
-conda activate
-```
-The script should edit your `.bashrc` to automatically load conda when you start an interactive shell. We recommend also installing `mamba` as it is substantially faster at installing packages. This is done with `conda install -y mamba` and, thereafter, you use `mamba install` or `update` rather than `conda install` or `update`.
 
-#### Default channels
-Conda distributes software through "channels", which can be a folder or web address. We can save effort pointing to that folder every time by setting up a symlink,
+## Standard Installation: Compile ORAC from source
+
+The simplest way to install ORAC is to:
+ - Clone the repo to an appropriate place. 
+ - Build the conda environment.
+ - Install and compile ORAC.
+
+NB// This should be done in one go to ensure that any variables aren't lost or overridden in the overall process, which can cause issues.
+
+### Cloning ORAC repo
+
+Make sure to `cd` to an appropriate location where the ORAC repo can be cloned into. Also ensure that you have `git` available on your system (this can be done using the command `which git`, which should show you the loaction of the git binary file if it is available on your system).
+
+Then, run the following code block:
+
+```
+git clone https://github.com/ORAC-CC/orac.git
+cd orac
+export ORACDIR=$PWD
+```
+
+This ensures that the path to the ORAC repo is set in your environment and makes the rest of the installation process simpler.
+
+### Building the conda environment
+
+It is best to use the conda package manager for handling the dependencies ORAC requires to run. Conda creates self-contained virtual environments that can be turn "on" and "off" as needed, preventing potential conflicts with other software you may want to use when not using ORAC.
+
+There are 2 installers for conda:
+ - Miniconda3 from [Anaconda](https://www.anaconda.com/docs/getting-started/miniconda/install); this will install with the Anaconda `defaults` channel, which is ONLY **FREE TO INDUVIDUALS AND SMALL ORGANISATIONS** and requires a paid licence for larger organisations.
+ - Miniforge3 from [conda-forge](https://conda-forge.org/download/); this is a more minimal, open-source version of conda that does not use the `defaults` channel, instead only using `conda-forge` by default.
+
+NB// Conda virtual environments can become quite large, using a lot of disk space. It is recommended to install conda somewhere with a large amount of space available.
+
+It is recommended to install miniforge3, as ORAC does not need any packages from the Anaconda `defaults` channel. It will be assumed that you have done this for the rest of the installation process. Installing miniforge3 is done by running the following commands:
+
+```
+wget https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh
+bash Miniforge3-$(uname)-$(uname -m).sh
+rm Miniforge3-$(uname)-$(uname -m).sh
+```
+
+You can then activate conda using the `activate conda` command. However, you *may* need to initialise conda using:
+
+```
+source "miniforge3/etc/profile.d/conda.sh"
+```
+
+which will allow you to create the ORAC virtual environment.
+
+***IMPORTANT***
+If you are on JASMIN and want to use the conda channel available through `aerosol_cci`, you will need to point conda at the right place so it can grab packages from the `local` channel. This is done by adding the path to your miniforge3 dir:
+
+```
+ln -s /gws/nopw/j04/aerosol_cci/conda_channel $(conda info --base)/conda-bld
+```
+
+Similarly, if you are ***not*** on JASMIN, you can place the conda channel into your miniforge3 dir with the name `conda-bld`.
+
+
+NB// The conda channel **MUST** be called `conda-bld` for conda to pick it up as the `local` channel. However, this is not best practice if you intended to build your own conda channel at a later date. Instead, you can point to the conda channel using `-c /path/to/aerosol_cci_conda_channel` when setting up the environment.
+
+We can now build the conda environment. This is simply done with the following command:
+
+```
+conda env create -y --file ${ORACDIR}/feedstocks/dependencies.nonmpi.yml
+```
+
+Assuming that you would like to build ORAC with `nompi`, which is necessary on JASMIN. There is also an `openmpi` .yml file for systems that support multi-threaded compilation.
+
+#### Note on the default channel
+Conda distributes software through "channels", which can be a folder or web address. By runnnig the command:
 ```
 ln -s /gws/nopw/j04/aerosol_cci/conda_channel $CONDA_PREFIX/conda-bld
 ```
-where you must have access to the Aerosol CCI group workspace to access that folder. If not, replace that path with wherever you decompressed the ORAC channel. Thereafter, you can use `-c local` to tell conda to took in the ORAC channel for packages. (This is a bad idea if you ever intend to build your own packages with conda.) The instructions to follow assume you did this.
+we have made it so that we do not need to point to that channel every time we build an ORAC environment with conda. 
+
+NB// You must have access to the Aerosol CCI group workspace to access the `/gws/nopw/j04/aerosol_cci/conda_channel`. If not, replace that path with wherever you decompressed the ORAC channel. 
+
+Thereafter, you can use `-c local` to tell conda to took in the ORAC channel for packages. (This is a bad idea if you ever intend to build your own packages with conda.) The instructions to follow assume you did this.
 
 We can further save effort by creating the file `.condarc` in your home folder to define the default channels that should be searched. We recommend the file contain,
 ```
@@ -42,51 +100,15 @@ channels:
   - defaults
   - local
 ```
-14 Feb 2022: At the moment, mamba cannot use the avalentino channel as it has unexpected formatting in its metadata. As such, the third line of the above should be removed if you wish to use mamba.
+14 Feb 2022: At the moment, an alternative to conda, called mamba, cannot use the avalentino channel as it has unexpected formatting in its metadata. As such, the third line of the above should be removed if you wish to use mamba.
 
-## Minimal use: Pre-compiled binaries
+### Installing and compiling ORAC
 
-If you wish to use the code as-is (e.g. without compiling or changing anything), the ORAC software library and it's dependencies can be installed using conda. We recommend installing ORAC into a fresh environment as many of the dependencies clash with common packages from popular conda channels and (until they fix feature management) our installation is likely to break any existing environment. 
+Now that the ORAC conda environment is set up and all dependecies should be available, the following script should install ORAC (as long as conda is activated):
 
-To install ORAC call,
 ```
-conda create -y -n orac_release --override-channels -c local -c conda-forge pyorac
-```
-You may replace `orac_release` with any other name you desire and `local` with the path to the ORAC channel. If you would like multi-threaded processing instead call,
-```
-conda create -y -n orac_release --override-channels -c local -c conda-forge pyorac "orac=*=mpi_openmpi*"
-```
-
-#### Auxiliary files
-
-ORAC requires a variety of satellite, meteorological, and geographical data to run. A brief summary of them can be found [here](https://github.com/ORAC-CC/orac/blob/master/tools/pyorac/local_defaults.py.example). A more detailed summary SHOULD BE DRAFTED.
-
-The code requires a number of Static Application Data (SAD) files,
- - instrument channel characteristics (one file per instrument channel),
- - aerosol or cloud radiative properties for each supported cloud class in each instrument channel (Look Up Tables).
-These are stored in the [Aerosol](https://accounts.jasmin.ac.uk/services/group_workspaces/aerosol_cci/) and [Cloud CCI](https://accounts.jasmin.ac.uk/services/group_workspaces/cloud_ecv/) group workspaces or can be requested from us.
-
-#### Python scripts
-
-The recommended method to run the ORAC suite is with the provided Python script, `orac.py`, which is installed by `pyorac` and is described [here](Running-ORAC). To avoid typing lengthy paths with every call, these scripts use a file called `local_defaults.py` to list the default locations of all auxiliary files. The version of that file distributed with the binaries assumes that a user:
-- Is running ORAC on JASMIN;
-- Has access to the [Aerosol CCI](https://accounts.jasmin.ac.uk/services/group_workspaces/aerosol_cci/), [Cloud CCI](https://accounts.jasmin.ac.uk/services/group_workspaces/cloud_ecv/), and [NCEO Generic](https://accounts.jasmin.ac.uk/services/group_workspaces/nceo_generic/) group workspaces.
-
-If either of these are not true, or you wish to control other optional information, please [edit the file](Running-ORAC#local-defaults) `$CONDA_PREFIX/envs/orac_release/lib/python{pyversion}/site-packages/pyorac/tools/pyorac/local_defaults.py`, where `${pyversion} is the main release number you have installed, of the form 3.X, and can be determined with `python --version` 
-
-An example local defaults is kept at [here](https://github.com/ORAC-CC/orac/blob/master/tools/pyorac/local_defaults.py.example). For this minimal installation, you will desire:
-```
-ORAC_DIR = os.environ["CONDA_PREFIX"] + "/bin"
-ORAC_LIB  = os.environ["CONDA_PREFIX"] + '/share/orac/lib.inc'
-```
-which points the Python scripts to an ORAC settings file.
-
-## Typical use: Compile ORAC from source
-
-ORAC can also be compiled from source using the conda dependencies by adapting the instructions above. Make a clone of the ORAC repository and prepare the configuration with,
-```
-git clone https://github.com/ORAC-CC/orac.git
-cd orac
+cd $ORACDIR
+# Make directories
 mkdir common/obj
 mkdir pre_processing/obj
 mkdir src/obj
@@ -94,20 +116,8 @@ mkdir post_processing/obj
 mkdir derived_products/broadband_fluxes/obj
 mkdir derived_products/broadband_fluxes/obj/bugsrad
 mkdir derived_products/broadband_fluxes/obj/fu_liou
-export ORACDIR=$PWD
-```
-Note that we exported the path to the ORAC software for use later in these instructions. You will want to add this definition to your local environment (e.g. by putting it in your `.login` or `.bashrc` file) as the activation scripts below use it (you could hardcode the location but this allows you to easily use multiple ORAC versions, such as a release and development).
-
-We create the build environment with,
-```
-conda activate
-conda env create -y --file ${ORACDIR}/feedstocks/dependencies.openmpi.yml
-```
-You may select the name of the environment, which defaults to orac_git, using `-n YOUR_NAME`. If the ORAC conda channel is not local to your anaconda installation, use `--override-channels -c PATH_TO_CHANNEL -c conda-forge`. You may replace the second `conda` above with `mamba`, which is faster. If you desire single-threaded compilation (which is required on JASMIN's LOTUS cluster), replace `openmpi` with `nompi`.
-
-We then copy over the activation/deactivation scripts,
-```
-SCRIPT_DIR=$CONDA_PREFIX/envs/orac_git/etc/conda
+# Overwrite activate and deactivate for orac_git
+SCRIPT_DIR=$(conda info --base)/envs/orac_git/etc/conda
 for CHANGE in "activate" "deactivate"; do
     mkdir -p "${SCRIPT_DIR}/${CHANGE}.d"
     cp "${ORACDIR}/feedstocks/orac/${CHANGE}.sh" "${SCRIPT_DIR}/${CHANGE}.d/${CHANGE}-orac.sh"
@@ -150,20 +160,72 @@ else
 fi
 EOF
 ```
-You'll see that we have added three clauses to the activation files. These define three environment variables,
+
+And then compile ORAC with the following script:
+
+```
+# Activate the ORAC conda environment; if it is already activated, you do not need to do this
+conda activate orac_git
+# Go to the top-level ORAC dir
+cd $ORACDIR
+# Compile ORAC
+make
+```
+
+NB// If you wish to recompile ORAC in the future, you do not need to run the installation script, only the compilation script. It is also recommend to set ORACDIR in your start-up script, e.g. write `export ORACDIR=/full/path/to/orac` in your .bashrc, to ensure it is always set for future use.
+
+ORAC should now be installed on your system, i.e. the main processor, `${ORACDIR}/src/orac`, should have been generated.
+
+#### Notes on installation and running ORAC
+
+You'll see that we have added three clauses to the activation files during the installation process. These define three environment variables,
  - ORAC_LIB is used by the makefiles and Python scripts to direct ORAC to the location of the external libraries. Those are all in the conda installation.
  - ORAC_ARCH is used by the makefiles to define the arguments given to the compiler.
  - PYTHONPATH tells Python where to go looking for modules. We add the pyORAC directory to it, as well as the conda library folder where RTTOV's Python wrapper is stored. Other means of getting pyORAC into Python are available if you know what you're doing.
 
-You then need to [[create a local defaults file|Running-ORAC#local-defaults]] in [tools/pyorac](https://github.com/ORAC-CC/orac/tree/master/tools). A generic example can be found in that directory while the specific example distributed with the binaries can be found in [feedstocks/orac](https://github.com/ORAC-CC/orac/tree/master/feedstocks/orac).
+If you wish to run ORAC using the `pyorac` commands, you then need to [[create a local defaults file|Running-ORAC#local-defaults]] in [tools/pyorac](https://github.com/ORAC-CC/orac/tree/master/tools). A generic example can be found in that directory while the specific example distributed with the binaries can be found in [feedstocks/orac](https://github.com/ORAC-CC/orac/tree/master/feedstocks/orac).
 
-### Compiling
-To compile the code,
+However, ORAC is run using driver files, which `pyorac` sets up automatically for you. There is no expilict need to create a local defaults file if you do not wish to use `pyorac` and are more comfortable generating your own ORAC driver files.
+
+## Alternative Installation: Pre-compiled binaries (minimal use)
+
+If you wish to use the code as-is (e.g. without compiling or changing anything), the ORAC software library and it's dependencies can be installed using conda. We recommend installing ORAC into a fresh environment as many of the dependencies clash with common packages from popular conda channels and (until they fix feature management) our installation is likely to break any existing environment. 
+
+To install ORAC call,
 ```
-cd $ORACDIR
-conda activate orac_git
-make
+conda create -y -n orac_release --override-channels -c local -c conda-forge pyorac
 ```
+You may replace `orac_release` with any other name you desire and `local` with the path to the ORAC channel. If you would like multi-threaded processing instead call,
+```
+conda create -y -n orac_release --override-channels -c local -c conda-forge pyorac "orac=*=mpi_openmpi*"
+```
+
+## Auxiliary files
+
+ORAC requires a variety of satellite, meteorological, and geographical data to run. A brief summary of them can be found [here](https://github.com/ORAC-CC/orac/blob/master/tools/pyorac/local_defaults.py.example). A more detailed summary SHOULD BE DRAFTED.
+
+The code requires a number of Static Application Data (SAD) files,
+ - instrument channel characteristics (one file per instrument channel),
+ - aerosol or cloud radiative properties for each supported cloud class in each instrument channel (Look Up Tables).
+These are stored in the [Aerosol](https://accounts.jasmin.ac.uk/services/group_workspaces/aerosol_cci/) and [Cloud CCI](https://accounts.jasmin.ac.uk/services/group_workspaces/cloud_ecv/) group workspaces or can be requested from us.
+
+**UPDATE: 04-Apr-2025**
+ORAC has now moved to using netCDF files for the LUTs. These are self-contained, i.e. a single file for all instrument channel and radiative properties per aerosol or cloud type, and are available at `/gws/nopw/j04/oracluts/public` in JASMIN. For external users, LUTs are available [online](https://gws-access.jasmin.ac.uk/public/oracluts/). 
+
+## Python scripts
+
+The recommended method to run the ORAC suite is with the provided Python script, `orac.py`, which is installed by `pyorac` and is described [here](Running-ORAC). To avoid typing lengthy paths with every call, these scripts use a file called `local_defaults.py` to list the default locations of all auxiliary files. The version of that file distributed with the binaries assumes that a user:
+- Is running ORAC on JASMIN;
+- Has access to the [Aerosol CCI](https://accounts.jasmin.ac.uk/services/group_workspaces/aerosol_cci/), [Cloud CCI](https://accounts.jasmin.ac.uk/services/group_workspaces/cloud_ecv/), and [NCEO Generic](https://accounts.jasmin.ac.uk/services/group_workspaces/nceo_generic/) group workspaces.
+
+If either of these are not true, or you wish to control other optional information, please [edit the file](Running-ORAC#local-defaults) `$CONDA_PREFIX/envs/orac_release/lib/python{pyversion}/site-packages/pyorac/tools/pyorac/local_defaults.py`, where `${pyversion} is the main release number you have installed, of the form 3.X, and can be determined with `python --version` 
+
+An example local defaults is kept at [here](https://github.com/ORAC-CC/orac/blob/master/tools/pyorac/local_defaults.py.example). For the alternative/minimal installation, you will desire:
+```
+ORAC_DIR = os.environ["CONDA_PREFIX"] + "/bin"
+ORAC_LIB  = os.environ["CONDA_PREFIX"] + '/share/orac/lib.inc'
+```
+which points the Python scripts to an ORAC settings file.
 
 ## Intense use: Compile all dependencies from source
 
@@ -273,3 +335,4 @@ LD_LIBRARY_PATH=$(cd $ORACDIR/trunk/tools; python -c "import os; import orac_uti
 - 24-Mar-2017, Simon Proud
 - 19-Feb-2019, Adam Povey
 - 14-Feb-2022, Adam Povey
+- 04-Apr-2025, Daniel Robbins
