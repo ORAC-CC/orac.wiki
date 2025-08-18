@@ -40,7 +40,7 @@ This ensures that the path to the ORAC repo is set in your environment and makes
 It is best to use the conda package manager for handling the dependencies ORAC requires to run. Conda creates self-contained virtual environments that can be turn "on" and "off" as needed, preventing potential conflicts with other software you may want to use when not using ORAC.
 
 There are 2 installers for conda:
- - Miniconda3 from [Anaconda](https://www.anaconda.com/docs/getting-started/miniconda/install); this will install with the Anaconda `defaults` channel, which is ONLY **FREE TO INDUVIDUALS AND SMALL ORGANISATIONS** and requires a paid licence for larger organisations.
+ - Miniconda3 from [Anaconda](https://www.anaconda.com/docs/getting-started/miniconda/install); this will install with the Anaconda `defaults` channel, which is ONLY **FREE TO INDIVIDUALS AND SMALL ORGANISATIONS** and requires a paid licence for larger organisations.
  - Miniforge3 from [conda-forge](https://conda-forge.org/download/); this is a more minimal, open-source version of conda that does not use the `defaults` channel, instead only using `conda-forge` by default.
 
 NB// Conda virtual environments can become quite large, using a lot of disk space. It is recommended to install conda somewhere with a large amount of space available.
